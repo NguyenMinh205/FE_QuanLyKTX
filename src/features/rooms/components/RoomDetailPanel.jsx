@@ -12,22 +12,23 @@ import { bedLabelOf, roomLabelOf } from '../utils/roomStatus';
 const { Text } = Typography;
 
 const BED_STYLE = {
-  occupied:    { bg: '#FAFAFA', border: 'var(--line)', badgeBg: 'var(--line)', badgeColor: '#595959' },
-  available:   { bg: '#F6FFED', border: '#B7EB8F', badgeBg: '#52C41A', badgeColor: '#fff' },
-  maintenance: { bg: '#FFF1F0', border: '#FFA39E', badgeBg: '#FF4D4F', badgeColor: '#fff' },
+  occupied:    { bg: '#F8FAFC', border: 'var(--line)', badgeBg: '#E2E8F0', badgeColor: '#475569' },
+  available:   { bg: '#F0FDF4', border: '#BBF7D0', badgeBg: '#10B981', badgeColor: '#fff' },
+  maintenance: { bg: '#FEF2F2', border: '#FECACA', badgeBg: '#EF4444', badgeColor: '#fff' },
 };
 
 /** Một hàng giường, chỉ để xem: sinh viên chọn giường khi nộp đơn, cán bộ xác nhận lúc duyệt (FR-30, FR-32) */
 function BedRow({ bed }) {
-  const s = BED_STYLE[bed.status];
+  const s = BED_STYLE[bed.status] || BED_STYLE.occupied;
   return (
     <div style={{
-      display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px',
-      background: s.bg, border: `1px solid ${s.border}`, borderRadius: 8,
+      display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px',
+      background: s.bg, border: `1px solid ${s.border}`, borderRadius: 10,
+      transition: 'all 0.15s ease',
     }}>
       <div style={{
-        width: 40, height: 40, borderRadius: 6, display: 'grid', placeItems: 'center', flexShrink: 0,
-        background: s.badgeBg, color: s.badgeColor, fontWeight: 600, fontSize: 13,
+        width: 40, height: 40, borderRadius: 8, display: 'grid', placeItems: 'center', flexShrink: 0,
+        background: s.badgeBg, color: s.badgeColor, fontWeight: 700, fontSize: 13,
       }}>
         {bedLabelOf(bed)}
       </div>
@@ -35,14 +36,14 @@ function BedRow({ bed }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         {bed.status === 'occupied' && (
           <>
-            <Text strong ellipsis style={{ display: 'block' }}>{bed.occupant?.fullName}</Text>
+            <Text strong ellipsis style={{ display: 'block', fontSize: 14, color: 'var(--text-primary)' }}>{bed.occupant?.fullName}</Text>
             <Text type="secondary" style={{ fontSize: 12 }}>
               {bed.occupant?.studentCode}{bed.occupant?.className ? ` · ${bed.occupant.className}` : ''}
             </Text>
           </>
         )}
-        {bed.status === 'available' && <Text strong style={{ color: 'var(--success-text)' }}>Trống</Text>}
-        {bed.status === 'maintenance' && <Text strong style={{ color: '#CF1322' }}><ToolOutlined /> Bảo trì</Text>}
+        {bed.status === 'available' && <Text strong style={{ color: 'var(--success-text)', fontSize: 14 }}>Giường trống</Text>}
+        {bed.status === 'maintenance' && <Text strong style={{ color: 'var(--danger-text)', fontSize: 14 }}><ToolOutlined /> Đang bảo trì</Text>}
       </div>
     </div>
   );
@@ -50,15 +51,15 @@ function BedRow({ bed }) {
 
 function PriceRow({ label, children }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '4px 0' }}>
-      <Text type="secondary">{label}</Text>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '6px 0' }}>
+      <Text type="secondary" style={{ fontSize: 13 }}>{label}</Text>
       <Text strong style={{ color: 'var(--brand)', fontSize: 16 }}>{children}</Text>
     </div>
   );
 }
 
 /**
- * Khung chi tiết phòng bên phải sơ đồ — SCR-23.
+ * Khung chi tiết phòng bên phải sơ đồ — SCR-23 phong cách Modern SaaS.
  * @param version tăng lên để buộc tải lại (VD sau khi sửa phòng ở modal)
  */
 export default function RoomDetailPanel({ roomId, version, canEditRoom, onClose, onEdit, bordered = true }) {
@@ -68,12 +69,12 @@ export default function RoomDetailPanel({ roomId, version, canEditRoom, onClose,
   return (
     <Card
       variant={bordered ? 'outlined' : 'borderless'}
-      style={{ position: 'sticky', top: 96 }}
+      style={{ position: 'sticky', top: 96, borderRadius: 12, boxShadow: 'var(--shadow-card)' }}
       styles={{ body: { padding: 0 } }}
     >
-      <div style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+      <div style={{ padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <div style={{ minWidth: 0 }}>
-          <Text strong style={{ fontSize: 16 }}>
+          <Text strong style={{ fontSize: 17, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
             {room ? `Phòng ${roomLabelOf(room)} · Tầng ${room.floor} · ${room.buildingName}` : 'Chi tiết phòng'}
           </Text>
           {room && (
@@ -101,8 +102,8 @@ export default function RoomDetailPanel({ roomId, version, canEditRoom, onClose,
             <Divider style={{ margin: '16px 0' }} />
 
             <div style={{ marginBottom: 12 }}>
-              <Text strong>Giường</Text>{' '}
-              <Text type="secondary">
+              <Text strong style={{ fontSize: 14 }}>Giường</Text>{' '}
+              <Text type="secondary" style={{ fontSize: 13 }}>
                 ({counts.occupied || 0}/{room.capacity} đang ở · {counts.available || 0} trống · {counts.maintenance || 0} bảo trì)
               </Text>
             </div>
@@ -117,7 +118,9 @@ export default function RoomDetailPanel({ roomId, version, canEditRoom, onClose,
         <>
           <Divider style={{ margin: 0 }} />
           <div style={{ padding: '12px 20px' }}>
-            <Button type="link" icon={<EditOutlined />} style={{ paddingInline: 0 }} onClick={() => onEdit(room)}>Sửa phòng</Button>
+            <Button type="link" icon={<EditOutlined />} style={{ paddingInline: 0, fontWeight: 500 }} onClick={() => onEdit(room)}>
+              Sửa phòng
+            </Button>
           </div>
         </>
       )}

@@ -3,20 +3,20 @@ import { bedStateOf } from '../utils/bedState';
 const pad2 = (n) => String(n).padStart(2, '0');
 
 const LOOK = {
-  selectable:  { bg: '#F6FFED', border: '#B7EB8F', color: 'var(--success-text)', text: 'Trống' },
+  selectable:  { bg: '#F0FDF4', border: '#BBF7D0', color: 'var(--success-text)', text: 'Trống' },
   selected:    { bg: 'var(--brand)', border: 'var(--brand)', color: '#fff', text: 'Đang chọn' },
-  occupied:    { bg: '#FAFAFA', border: 'var(--line)', color: 'var(--text-tertiary)', text: 'Đã có người' },
-  requested:   { bg: '#FFF7E6', border: '#FFD591', color: '#D46B08', text: 'Đã có người đăng ký' },
-  maintenance: { bg: '#FFF1F0', border: '#FFCCC7', color: '#CF1322', text: 'Bảo trì' },
+  occupied:    { bg: '#F8FAFC', border: 'var(--line)', color: 'var(--text-tertiary)', text: 'Đã có người' },
+  requested:   { bg: '#FFFBEB', border: '#FDE68A', color: 'var(--warning-text)', text: 'Đã có người đăng ký' },
+  maintenance: { bg: '#FEF2F2', border: '#FECACA', color: 'var(--danger-text)', text: 'Bảo trì' },
 };
 
 /**
- * Lưới giường để chọn (FR-30, FR-32). Chỉ giường nhận đơn mới bấm được.
+ * Lưới giường để chọn (FR-30, FR-32) phong cách Modern SaaS. Chỉ giường nhận đơn mới bấm được.
  * @param markedBed giường sinh viên đã chọn trong đơn — gắn nhãn để cán bộ đối chiếu
  */
 export default function BedPicker({ beds = [], selected, onSelect, ownBed = null, markedBed = null, label }) {
   return (
-    <div role="radiogroup" aria-label={label} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 8 }}>
+    <div role="radiogroup" aria-label={label} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: 10 }}>
       {beds.map((bed) => {
         const state = bedStateOf(bed, ownBed);
         const enabled = state === 'selectable';
@@ -32,14 +32,31 @@ export default function BedPicker({ beds = [], selected, onSelect, ownBed = null
             disabled={!enabled}
             onClick={() => onSelect(bed.bedNumber)}
             style={{
-              cursor: enabled ? 'pointer' : 'not-allowed', textAlign: 'left', padding: '8px 10px', borderRadius: 8,
-              background: look.bg, border: `1px solid ${look.border}`, font: 'inherit', minWidth: 0,
+              cursor: enabled ? 'pointer' : 'not-allowed',
+              textAlign: 'left',
+              padding: '10px 12px',
+              borderRadius: 10,
+              background: look.bg,
+              border: `1px solid ${look.border}`,
+              boxShadow: isSelected
+                ? '0 4px 10px rgba(18, 99, 214, 0.25)'
+                : '0 1px 2px rgba(15, 23, 42, 0.03)',
+              transform: isSelected ? 'translateY(-1px)' : 'none',
+              transition: 'all 0.15s ease',
+              font: 'inherit',
+              minWidth: 0,
             }}
           >
-            <div style={{ fontWeight: 600, color: isSelected ? '#fff' : '#262626' }}>Giường {pad2(bed.bedNumber)}</div>
-            <div style={{ fontSize: 12, color: look.color }}>{look.text}</div>
+            <div style={{ fontWeight: 600, fontSize: 14, color: isSelected ? '#fff' : 'var(--text-primary)' }}>
+              Giường {pad2(bed.bedNumber)}
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 500, color: look.color, marginTop: 2 }}>
+              {look.text}
+            </div>
             {markedBed === bed.bedNumber && (
-              <div style={{ fontSize: 11, color: isSelected ? '#fff' : 'var(--brand)' }}>Sinh viên chọn</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: isSelected ? '#fff' : 'var(--brand)', marginTop: 4 }}>
+                Sinh viên chọn
+              </div>
             )}
           </button>
         );

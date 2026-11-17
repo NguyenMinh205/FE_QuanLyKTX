@@ -50,14 +50,15 @@ export default function PortalLayout() {
   return (
     <Layout style={{ minHeight: '100vh', background: 'var(--layout-bg)' }}>
       <Header style={{
-        background: '#fff', padding: '0 24px', display: 'flex', gap: 16, height: 64,
+        background: '#fff', padding: isMobile ? '0 16px' : '0 24px', display: 'flex', gap: 16, height: 68,
         alignItems: 'center', justifyContent: 'space-between',
-        borderBottom: '1px solid var(--line)', position: 'sticky', top: 0, zIndex: 10,
+        borderBottom: '1px solid var(--line)', position: 'sticky', top: 0, zIndex: 20,
+        boxShadow: 'var(--shadow-xs)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', minWidth: 0 }} onClick={() => navigate('/portal/home')}>
-          <BrandLogo size={36} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', minWidth: 0 }} onClick={() => navigate('/portal/home')}>
+          <BrandLogo size={38} />
           <div style={{ lineHeight: 1.25 }}>
-            <div style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>KÝ TÚC XÁ HaUI</div>
+            <div style={{ fontWeight: 700, whiteSpace: 'nowrap', letterSpacing: '-0.01em' }}>KÝ TÚC XÁ HaUI</div>
             {!isMobile && <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Cổng thông tin sinh viên</Text>}
           </div>
         </div>
@@ -73,11 +74,19 @@ export default function PortalLayout() {
               label: tab.needsResidence && locked ? <Tooltip title={NO_RESIDENCE_HINT}>{tab.label}</Tooltip> : tab.label,
             }))}
             onClick={({ key }) => go(TABS.find((t) => t.key === key))}
-            style={{ flex: 1, justifyContent: 'center', borderBottom: 'none', minWidth: 0, lineHeight: '62px' }}
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+              borderBottom: 'none',
+              minWidth: 0,
+              lineHeight: '66px',
+              fontWeight: 500,
+              fontSize: 14,
+            }}
           />
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {residence?.hasResidence && <RoomInvoiceBell refreshKey={location.pathname} />}
           <Dropdown
             trigger={['hover', 'click']}
@@ -88,21 +97,25 @@ export default function PortalLayout() {
               { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất', danger: true, onClick: handleLogout },
             ] }}
           >
-            <button type="button" aria-label="Tài khoản" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', textAlign: 'left' }}>
-              <Avatar style={{ background: 'var(--brand)' }} icon={<UserOutlined />} />
+            <button type="button" aria-label="Tài khoản" className="admin-user-chip">
+              <Avatar
+                size={32}
+                style={{ background: 'var(--brand)', color: '#fff', fontWeight: 600 }}
+                icon={<UserOutlined />}
+              />
               {!isMobile && (
-                <div style={{ lineHeight: 1.25 }}>
-                  <div style={{ whiteSpace: 'nowrap', fontWeight: 500 }}>{user?.fullName}</div>
-                  <Text type="secondary" style={{ fontSize: 12 }}>{roomText ?? (locked ? 'Chưa có chỗ ở' : 'Sinh viên')}</Text>
+                <div style={{ lineHeight: 1.2 }}>
+                  <div style={{ whiteSpace: 'nowrap', fontWeight: 600, fontSize: 13, color: 'var(--text-primary)' }}>{user?.fullName}</div>
+                  <Text type="secondary" style={{ fontSize: 11, display: 'block' }}>{roomText ?? (locked ? 'Chưa có chỗ ở' : 'Sinh viên')}</Text>
                 </div>
               )}
-              {!isMobile && <DownOutlined style={{ fontSize: 10, color: 'var(--text-tertiary)' }} />}
+              <DownOutlined style={{ fontSize: 10, color: 'var(--text-tertiary)', marginLeft: 2 }} />
             </button>
           </Dropdown>
         </div>
       </Header>
 
-      <Content style={{ padding: isMobile ? 12 : 24, paddingBottom: isMobile ? 72 : 24 }}>
+      <Content style={{ padding: isMobile ? 16 : '24px 24px 48px', paddingBottom: isMobile ? 80 : 48 }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           {/* Một màn hỏng không kéo sập menu; key theo đường dẫn nên bấm sang màn khác là dựng lại từ đầu */}
           <ErrorBoundary key={location.pathname}><Outlet /></ErrorBoundary>
@@ -112,19 +125,36 @@ export default function PortalLayout() {
       {isMobile && (
         <Footer style={{
           position: 'fixed', bottom: 0, left: 0, right: 0, padding: 0,
-          background: '#fff', borderTop: '1px solid var(--line)', zIndex: 20,
+          background: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(8px)',
+          borderTop: '1px solid var(--line)', zIndex: 30, boxShadow: '0 -2px 8px rgba(0,0,0,0.04)',
         }}>
           <div style={{ display: 'flex' }}>
             {TABS.map((tab) => {
               const active = location.pathname === tab.key;
               const disabled = tab.needsResidence && locked;
               return (
-                <button type="button" key={tab.key} onClick={() => go(tab)} disabled={disabled} aria-current={active ? 'page' : undefined}
+                <button
+                  type="button"
+                  key={tab.key}
+                  onClick={() => go(tab)}
+                  disabled={disabled}
+                  aria-current={active ? 'page' : undefined}
                   style={{
-                    flex: 1, textAlign: 'center', padding: '8px 0', cursor: disabled ? 'not-allowed' : 'pointer', fontSize: 11,
-                    color: active ? 'var(--brand)' : 'var(--text-tertiary)', opacity: disabled ? 0.4 : 1, background: 'none', border: 'none', font: 'inherit',
-                  }}>
-                  <div style={{ fontSize: 18 }}>{tab.icon}</div>
+                    flex: 1,
+                    textAlign: 'center',
+                    padding: '10px 0',
+                    cursor: disabled ? 'not-allowed' : 'pointer',
+                    fontSize: 11,
+                    fontWeight: active ? 600 : 500,
+                    color: active ? 'var(--brand)' : 'var(--text-tertiary)',
+                    opacity: disabled ? 0.35 : 1,
+                    background: 'none',
+                    border: 'none',
+                    font: 'inherit',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <div style={{ fontSize: 19, marginBottom: 2 }}>{tab.icon}</div>
                   {tab.short}
                 </button>
               );

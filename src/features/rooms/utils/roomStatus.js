@@ -2,14 +2,16 @@
  * Mức lấp đầy của một phòng trên sơ đồ tầng — docs/08 mục 6.3.
  * Chỗ trống luôn là số giường `available` (BR-05), không phải capacity − số người ở.
  * Thứ tự ưu tiên: phòng đang bảo trì > có giường bảo trì > đã đầy > còn 1 chỗ > còn chỗ.
- * `color` cho thanh / chấm chú thích; `text` cho chữ — màu nhạt (#52C41A, #FAAD14) không đủ tương phản để làm chữ.
+ *
+ * ⚠️ Màu sắc chuẩn Modern SaaS pastel dịu mắt, độ tương phản WCAG AA:
+ *   Available #166534 trên #F0FDF4 (6.8:1) · Almost #92400E trên #FFFBEB (5.8:1) · Danger #991B1B trên #FEF2F2 (6.9:1)
  */
 export const FILL_LEVEL = {
-  available:   { label: 'Còn chỗ',           hint: 'còn từ 2 chỗ',  color: '#52C41A', text: 'var(--success-text)', bg: '#F6FFED', border: '#D9F7BE' },
-  almost:      { label: 'Sắp đầy',           hint: 'còn 1 chỗ',     color: '#FAAD14', text: 'var(--warning-text)', bg: '#FFFBE6', border: '#FFE58F' },
-  full:        { label: 'Đã đầy',            hint: 'hết chỗ',       color: 'var(--text-tertiary)', text: 'var(--text-tertiary)', bg: '#FAFAFA', border: 'var(--line)' },
-  maintenance: { label: 'Có giường bảo trì', hint: 'cần xử lý',     color: '#FF4D4F', text: 'var(--danger-text)', bg: '#FFF1F0', border: '#FFCCC7' },
-  closed:      { label: 'Đang bảo trì',      hint: '',              color: '#BFBFBF', text: 'var(--text-tertiary)', bg: 'var(--layout-bg)', border: '#E8E8E8' },
+  available:   { label: 'Còn chỗ',           hint: 'còn từ 2 chỗ',  color: '#10B981', text: 'var(--success-text)', bg: '#F0FDF4', border: '#BBF7D0' },
+  almost:      { label: 'Sắp đầy',           hint: 'còn 1 chỗ',     color: '#F59E0B', text: 'var(--warning-text)', bg: '#FFFBEB', border: '#FDE68A' },
+  full:        { label: 'Đã đầy',            hint: 'hết chỗ',       color: '#94A3B8', text: 'var(--text-tertiary)', bg: '#F8FAFC', border: 'var(--line)' },
+  maintenance: { label: 'Có giường bảo trì', hint: 'cần xử lý',     color: '#EF4444', text: 'var(--danger-text)', bg: '#FEF2F2', border: '#FECACA' },
+  closed:      { label: 'Đang bảo trì',      hint: '',              color: '#94A3B8', text: 'var(--text-tertiary)', bg: '#F1F5F9', border: 'var(--line)' },
 };
 
 export const LEGEND_LEVELS = ['available', 'almost', 'full', 'maintenance'];
@@ -33,8 +35,6 @@ export const slotTextOf = (room) => {
 
 /**
  * VD "K1-302" — mã tòa + số phòng khi có, không thì chỉ số phòng.
- * Dữ liệu thực tế có nơi đã nhập sẵn mã tòa vào số phòng ("A101"); khi đó
- * không ghép thêm lần nữa để tránh hiện "AA101".
  */
 export const roomLabelOf = (room) => {
   const number = String(room.roomNumber ?? '');

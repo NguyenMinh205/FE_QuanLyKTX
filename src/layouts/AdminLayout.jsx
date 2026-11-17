@@ -3,7 +3,7 @@ import { Layout, Menu, Dropdown, Avatar, Grid, Drawer, Button, Badge, ConfigProv
 import {
   DashboardOutlined, TeamOutlined, BankOutlined, FileTextOutlined,
   DollarOutlined, SettingOutlined, UserOutlined, LogoutOutlined,
-  MenuOutlined, LockOutlined,
+  MenuOutlined, LockOutlined, DownOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -76,9 +76,12 @@ const MENU_THEME = {
       itemSelectedBg: 'var(--brand-soft)',
       subMenuItemBg: '#FFFFFF',
       itemSelectedColor: 'var(--brand)',
-      activeBarWidth: 3,
-      itemMarginInline: 8,
-      itemBorderRadius: 6,
+      activeBarWidth: 0,
+      itemMarginInline: 12,
+      itemMarginBlock: 4,
+      itemBorderRadius: 8,
+      itemHeight: 40,
+      fontSize: 14,
     },
   },
 };
@@ -119,23 +122,24 @@ export default function AdminLayout() {
         defaultOpenKeys={openKey ? [openKey] : []}
         items={menuItems}
         onClick={handleMenuClick}
-        style={{ borderInlineEnd: 0, paddingBlock: 8 }}
+        style={{ borderInlineEnd: 0, paddingBlock: 12 }}
       />
     </ConfigProvider>
   );
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: '100vh', background: 'var(--layout-bg)' }}>
       <Header style={{
-        background: '#fff', height: 72, lineHeight: 'normal', padding: '0 24px',
+        background: '#fff', height: 68, lineHeight: 'normal', padding: isMobile ? '0 16px' : '0 24px',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
         borderBottom: '1px solid var(--line)', position: 'sticky', top: 0, zIndex: 20,
+        boxShadow: 'var(--shadow-xs)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
           {isMobile && <Button type="text" icon={<MenuOutlined />} onClick={() => setDrawerOpen(true)} />}
-          <BrandLogo size={40} />
+          <BrandLogo size={38} />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.3, whiteSpace: 'nowrap' }}>KÝ TÚC XÁ HaUI</div>
+            <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.25, whiteSpace: 'nowrap', letterSpacing: '-0.01em' }}>KÝ TÚC XÁ HaUI</div>
             {!isMobile && <Text type="secondary" style={{ fontSize: 12 }}>Trường Đại học Công nghiệp Hà Nội</Text>}
           </div>
         </div>
@@ -150,14 +154,19 @@ export default function AdminLayout() {
             ],
           }}
         >
-          <button type="button" aria-label="Tài khoản" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', textAlign: 'left' }}>
-            <Avatar icon={<UserOutlined />} style={{ background: 'var(--brand-soft)', color: 'var(--brand)' }} />
+          <button type="button" aria-label="Tài khoản" className="admin-user-chip">
+            <Avatar
+              size={32}
+              icon={<UserOutlined />}
+              style={{ background: 'var(--brand-soft)', color: 'var(--brand)', fontWeight: 600 }}
+            />
             {!isMobile && (
-              <div style={{ lineHeight: 1.3 }}>
-                <div style={{ fontWeight: 500 }}>{user?.fullName}</div>
-                <Text type="secondary" style={{ fontSize: 12 }}>{ROLE_LABEL[user?.role]}</Text>
+              <div style={{ lineHeight: 1.2 }}>
+                <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-primary)' }}>{user?.fullName}</div>
+                <Text type="secondary" style={{ fontSize: 11, display: 'block' }}>{ROLE_LABEL[user?.role]}</Text>
               </div>
             )}
+            <DownOutlined style={{ fontSize: 10, color: 'var(--text-tertiary)', marginLeft: 2 }} />
           </button>
         </Dropdown>
       </Header>
@@ -165,9 +174,16 @@ export default function AdminLayout() {
       <Layout>
         {!isMobile && (
           <Sider
-            width={240}
+            width={248}
             theme="light"
-            style={{ borderRight: '1px solid var(--line)', overflow: 'auto', position: 'sticky', top: 72, height: 'calc(100vh - 72px)' }}
+            style={{
+              borderRight: '1px solid var(--line)',
+              overflow: 'auto',
+              position: 'sticky',
+              top: 68,
+              height: 'calc(100vh - 68px)',
+              background: '#FFFFFF',
+            }}
           >
             {menu}
           </Sider>
@@ -179,7 +195,7 @@ export default function AdminLayout() {
           placement="left"
           size={260}
           styles={{ body: { padding: 0 } }}
-          title="Menu"
+          title="Menu quản trị"
         >
           {menu}
         </Drawer>

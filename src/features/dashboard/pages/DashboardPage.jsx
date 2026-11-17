@@ -63,11 +63,11 @@ export default function DashboardPage() {
       {/* ---------- FR-70: giường ---------- */}
       <Row gutter={[16, 16]}>
         <Col xs={12} xl={6}>
-          <StatCard label="Tổng số giường" icon={<HomeOutlined />} value={o?.total} loading={loading}
+          <StatCard label="Tổng số giường" icon={<HomeOutlined style={{ color: 'var(--brand)' }} />} value={o?.total} loading={loading}
             footer={<Text type="secondary">Trong đó <b>{o?.maintenance ?? 0}</b> giường đang bảo trì</Text>} />
         </Col>
         <Col xs={12} xl={6}>
-          <StatCard label="Đang có người ở" icon={<UserOutlined style={{ color: 'var(--brand)' }} />} value={o?.occupied} valueColor="#1677FF" loading={loading}
+          <StatCard label="Đang có người ở" icon={<UserOutlined style={{ color: 'var(--brand)' }} />} value={o?.occupied} valueColor="var(--brand)" loading={loading}
             footer={<Text type="secondary">Giường đã xếp cho sinh viên</Text>} />
         </Col>
         <Col xs={12} xl={6}>
@@ -84,7 +84,7 @@ export default function DashboardPage() {
               </Tooltip>
             )}
           >
-            <Progress percent={Math.round((rate ?? 0) * 100)} showInfo={false} strokeColor="#1677FF" style={{ marginTop: 8 }} />
+            <Progress percent={Math.round((rate ?? 0) * 100)} showInfo={false} strokeColor="var(--brand)" style={{ marginTop: 8 }} />
             <Text type="secondary" style={{ fontSize: 13 }}>{o ? `${o.occupied} / ${o.total - o.maintenance} giường dùng được` : ''}</Text>
           </StatCard>
         </Col>
@@ -92,7 +92,7 @@ export default function DashboardPage() {
         {/* ---------- FR-70: sinh viên, đơn chờ, công nợ ---------- */}
         <Col xs={12} md={8}>
           <StatCard
-            label="Sinh viên đang nội trú" icon={<TeamOutlined />} value={s?.activeStudents} loading={loading}
+            label="Sinh viên đang nội trú" icon={<TeamOutlined style={{ color: 'var(--brand)' }} />} value={s?.activeStudents} loading={loading}
             footer={<Text type="secondary">Kể cả hợp đồng đã hết hạn mà chưa trả phòng</Text>}
           />
         </Col>
@@ -105,8 +105,8 @@ export default function DashboardPage() {
         </Col>
         <Col xs={24} md={8}>
           <StatCard
-            label="Công nợ chưa thu" icon={<CreditCardOutlined style={{ color: '#CF1322' }} />}
-            value={s?.finance ? formatCurrency(s.finance.totalDebt) : null} valueColor="#CF1322" loading={loading}
+            label="Công nợ chưa thu" icon={<CreditCardOutlined style={{ color: 'var(--danger-text)' }} />}
+            value={s?.finance ? formatCurrency(s.finance.totalDebt) : null} valueColor="var(--danger-text)" loading={loading}
             footer={s?.finance && (
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                 <Text type="secondary">Tiền phòng {formatCurrency(s.finance.roomDebt)} · điện nước {formatCurrency(s.finance.utilityDebt)}</Text>

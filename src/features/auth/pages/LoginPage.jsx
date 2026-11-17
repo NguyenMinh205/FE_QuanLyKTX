@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Form, Input, Button, Typography, Alert, Checkbox, Popover, Collapse, Grid, App } from 'antd';
-import { UserOutlined, LockOutlined, InfoCircleOutlined, FormOutlined } from '@ant-design/icons';
+import {
+  UserOutlined, LockOutlined, InfoCircleOutlined, FormOutlined,
+  TeamOutlined, BankOutlined, KeyOutlined,
+} from '@ant-design/icons';
 import { useLocation, useNavigate, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { getErrorCode, getErrorMessage, getFieldErrors } from '../../../lib/axiosClient';
@@ -9,7 +12,7 @@ import { safeRedirectPath } from '../../../routes/paths';
 import { APP_VERSION, SUPPORT_CONTACT } from '../../../constants/app';
 import BrandLogo from '../../../components/BrandLogo';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
 /**
@@ -48,7 +51,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   // Đã đăng nhập (kể cả ngay sau khi bấm nút) → về trang cũ nếu cùng khu vực, không thì về trang chủ theo vai trò.
-  // Tài khoản mật khẩu tạm sẽ bị RoleRoute chuyển tiếp sang trang đổi mật khẩu.
   if (isAuthenticated) {
     return <Navigate to={safeRedirectPath(user.role, location.state?.from)} replace />;
   }
@@ -77,59 +79,120 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: '#fff' }}>
-      {/* ---------- Nửa trái: nhận diện + những việc làm được trên hệ thống (đều là tính năng có thật) ---------- */}
+    <div style={{ minHeight: '100vh', display: 'flex', background: '#F8FAFC' }}>
+      {/* ---------- Nửa trái: nhận diện thương hiệu + các phân hệ nghiệp vụ ---------- */}
       {screens.md && (
         <div style={{
-          flex: 1, background: 'linear-gradient(160deg, #0E4FB0 0%, var(--brand) 70%)', color: '#fff', position: 'relative',
-          display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '48px 56px',
+          flex: 1,
+          background: 'radial-gradient(circle at 20% 20%, #1A73E8 0%, #0E4FB0 55%, #082E6E 100%)',
+          color: '#fff',
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          padding: '64px 64px',
+          overflow: 'hidden',
         }}>
-          <div style={{ maxWidth: 440 }}>
-            {/* Logo cạnh tên (không xếp ô logo trên tiêu đề). ⚠️ Chữ trên nền xanh để trắng đặc: làm mờ (opacity 0.85) chỉ còn 4.48:1, dưới AA */}
+          {/* Họa tiết trang trí ambient tinh tế */}
+          <div style={{
+            position: 'absolute', top: -120, right: -120, width: 360, height: 360,
+            borderRadius: '50%', background: 'rgba(255,255,255,0.04)', pointerEvents: 'none',
+          }} />
+          <div style={{
+            position: 'absolute', bottom: -80, left: -80, width: 280, height: 280,
+            borderRadius: '50%', background: 'rgba(255,255,255,0.03)', pointerEvents: 'none',
+          }} />
+
+          <div style={{ maxWidth: 460, position: 'relative', zIndex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <BrandLogo size={56} variant="glass" />
               <div>
-                <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.2 }}>Ký túc xá HaUI</div>
-                <div style={{ fontSize: 15, marginTop: 4 }}>Trường Đại học Công nghiệp Hà Nội</div>
+                <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.02em' }}>Ký túc xá HaUI</div>
+                <div style={{ fontSize: 15, marginTop: 4, opacity: 0.95 }}>Trường Đại học Công nghiệp Hà Nội</div>
               </div>
             </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '36px 0 0', display: 'grid', gap: 16 }}>
+
+            <div style={{ display: 'grid', gap: 16, marginTop: 40 }}>
               {[
-                ['Sinh viên', 'Đăng ký ở ký túc xá, tra cứu đơn, xem hợp đồng và hóa đơn, nộp tiền bằng mã VietQR.'],
-                ['Cán bộ', 'Duyệt đơn và xếp giường, chốt điện nước theo phòng, thu tiền, theo dõi lấp đầy.'],
-                ['Tài khoản', 'Cấp khi đơn được duyệt. Đăng nhập lần đầu bằng mã sinh viên và đổi mật khẩu.'],
-              ].map(([head, text]) => (
-                <li key={head} style={{ display: 'grid', gridTemplateColumns: '88px 1fr', gap: 12, fontSize: 14, lineHeight: 1.55 }}>
-                  <span style={{ fontWeight: 600 }}>{head}</span>
-                  <span>{text}</span>
-                </li>
+                { head: 'Sinh viên', icon: <TeamOutlined />, text: 'Đăng ký ở ký túc xá, tra cứu đơn, xem hợp đồng và hóa đơn, nộp tiền bằng mã VietQR.' },
+                { head: 'Cán bộ', icon: <BankOutlined />, text: 'Duyệt đơn và xếp giường, chốt điện nước theo phòng, thu tiền, theo dõi lấp đầy.' },
+                { head: 'Tài khoản', icon: <KeyOutlined />, text: 'Cấp khi đơn được duyệt. Đăng nhập lần đầu bằng mã sinh viên và đổi mật khẩu.' },
+              ].map(({ head, icon, text }) => (
+                <div
+                  key={head}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    backdropFilter: 'blur(12px)',
+                    border: '1px solid rgba(255, 255, 255, 0.16)',
+                    borderRadius: 12,
+                    padding: '16px 20px',
+                    display: 'flex',
+                    gap: 14,
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <div style={{
+                    width: 32, height: 32, borderRadius: 8, background: 'rgba(255, 255, 255, 0.18)',
+                    display: 'grid', placeItems: 'center', flexShrink: 0, fontSize: 16, marginTop: 2,
+                  }}>
+                    {icon}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 2 }}>{head}</div>
+                    <div style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.95 }}>{text}</div>
+                  </div>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
-          <div style={{ position: 'absolute', bottom: 24, left: 56, right: 56, fontSize: 12 }}>
+
+          <div style={{ position: 'absolute', bottom: 28, left: 64, right: 64, fontSize: 12, opacity: 0.85 }}>
             © {new Date().getFullYear()} Ký túc xá Đại học Công nghiệp Hà Nội · Phiên bản {APP_VERSION}
           </div>
         </div>
       )}
 
-      {/* ---------- Nửa phải: biểu mẫu ---------- */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px' }}>
-        <div style={{ width: '100%', maxWidth: 400 }}>
+      {/* ---------- Nửa phải: biểu mẫu đăng nhập ---------- */}
+      <div style={{
+        flex: 1,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: screens.md ? '48px 36px' : '32px 20px',
+        background: '#FFFFFF',
+      }}>
+        <div style={{ width: '100%', maxWidth: 420 }}>
           {!screens.md && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
               <BrandLogo size={40} />
-              <Text strong style={{ fontSize: 16 }}>KÝ TÚC XÁ HaUI</Text>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.2 }}>KÝ TÚC XÁ HaUI</div>
+                <Text type="secondary" style={{ fontSize: 12 }}>Đại học Công nghiệp Hà Nội</Text>
+              </div>
             </div>
           )}
 
-          <Title level={2} style={{ marginBottom: 4 }}>Đăng nhập</Title>
-          <Text type="secondary">Sinh viên dùng mã sinh viên, cán bộ dùng email</Text>
+          <div>
+            <h1 style={{
+              margin: 0,
+              fontSize: 26,
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
+              color: 'var(--text-primary)',
+              lineHeight: 1.3,
+            }}>
+              Đăng nhập
+            </h1>
+            <Text type="secondary" style={{ fontSize: 14, display: 'block', marginTop: 4 }}>
+              Sinh viên dùng mã sinh viên, cán bộ dùng email
+            </Text>
+          </div>
 
           {error && (
             <Alert
               type="error"
               showIcon
-              style={{ marginTop: 24 }}
+              style={{ marginTop: 20 }}
               title={error.message}
               description={error.locked ? `Liên hệ ${SUPPORT_CONTACT.office} để được mở khóa.` : undefined}
             />
@@ -139,7 +202,6 @@ export default function LoginPage() {
             form={form}
             layout="vertical"
             size="large"
-           
             initialValues={{ remember: true }}
             onFinish={handleSubmit}
             onValuesChange={() => error && setError(null)}
@@ -150,39 +212,62 @@ export default function LoginPage() {
               label="Email hoặc mã sinh viên"
               rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập email hoặc mã sinh viên' }]}
             >
-              <Input prefix={<UserOutlined style={{ color: 'var(--text-tertiary)' }} />} placeholder="VD: 2021601234" autoComplete="username" autoFocus />
+              <Input
+                prefix={<UserOutlined style={{ color: 'var(--text-tertiary)', marginRight: 4 }} />}
+                placeholder="VD: 2021601234 hoặc admin@dorm.local"
+                autoComplete="username"
+                autoFocus
+              />
             </Form.Item>
 
-            <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}>
-              <Input.Password prefix={<LockOutlined style={{ color: 'var(--text-tertiary)' }} />} placeholder="••••••••" autoComplete="current-password" />
+            <Form.Item
+              name="password"
+              label="Mật khẩu"
+              rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
+            >
+              <Input.Password
+                prefix={<LockOutlined style={{ color: 'var(--text-tertiary)', marginRight: 4 }} />}
+                placeholder="••••••••"
+                autoComplete="current-password"
+              />
             </Form.Item>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
               <Form.Item name="remember" valuePropName="checked" noStyle>
-                <Checkbox>Ghi nhớ đăng nhập</Checkbox>
+                <Checkbox style={{ fontSize: 13 }}>Ghi nhớ đăng nhập</Checkbox>
               </Form.Item>
               <Popover trigger="click" placement="bottomRight" content={<div style={{ maxWidth: 280 }}><SupportInfo /></div>}>
-                <a>Cần trợ giúp?</a>
+                <a style={{ fontSize: 13 }}>Cần trợ giúp?</a>
               </Popover>
             </div>
 
-            <Button type="primary" htmlType="submit" block loading={loading}>Đăng nhập</Button>
+            <Button type="primary" htmlType="submit" block size="large" loading={loading} style={{ height: 44, fontSize: 15 }}>
+              Đăng nhập
+            </Button>
           </Form>
 
-          {/* Sinh viên chưa có tài khoản nộp đơn ở cổng công khai (FR-30) */}
-          <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
-            <Button block icon={<FormOutlined />} onClick={() => navigate('/apply')}>Đăng ký ở ký túc xá</Button>
+          {/* Sinh viên chưa có tài khoản nộp đơn ở cổng công khai */}
+          <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
+            <Button
+              block
+              size="large"
+              icon={<FormOutlined style={{ color: 'var(--brand)' }} />}
+              onClick={() => navigate('/apply')}
+              style={{ height: 42, fontSize: 14 }}
+            >
+              Đăng ký ở ký túc xá (nộp đơn)
+            </Button>
             <Text type="secondary" style={{ textAlign: 'center', fontSize: 13 }}>
               Đã nộp đơn? <Link to="/apply/status">Tra cứu tiến độ</Link>
             </Text>
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: 20 }}>
-            <Text type="secondary" style={{ fontSize: 13 }}>Quên mật khẩu? Liên hệ ban quản lý ký túc xá.</Text>
+          <div style={{ textAlign: 'center', marginTop: 16 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>Quên mật khẩu? Liên hệ ban quản lý ký túc xá.</Text>
           </div>
 
           <div style={{
-            marginTop: 32, padding: '12px 16px', borderRadius: 8, background: '#FAFAFA', border: '1px solid var(--line)',
+            marginTop: 24, padding: '12px 16px', borderRadius: 10, background: '#F8FAFC', border: '1px solid var(--line)',
             display: 'flex', gap: 10, alignItems: 'flex-start',
           }}>
             <InfoCircleOutlined style={{ color: 'var(--brand)', marginTop: 3 }} />
@@ -193,7 +278,7 @@ export default function LoginPage() {
             <Collapse
               ghost
               size="small"
-              style={{ marginTop: 16 }}
+              style={{ marginTop: 14 }}
               items={[{
                 key: 'demo',
                 label: <Text type="secondary" style={{ fontSize: 12 }}>Tài khoản thử ({USE_MOCK ? 'dữ liệu giả' : 'seed của backend'}) — chỉ hiện khi chạy dev</Text>,

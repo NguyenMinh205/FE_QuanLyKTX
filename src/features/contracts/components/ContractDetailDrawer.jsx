@@ -20,8 +20,14 @@ const { Text } = Typography;
 function Section({ icon, title, children }) {
   return (
     <div style={{ marginBottom: 24 }}>
-      <div style={{ marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--line)' }}>
-        <Text strong style={{ fontSize: 15 }}>{icon} {title}</Text>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--line-soft)' }}>
+        <div style={{
+          width: 30, height: 30, borderRadius: 8, background: 'var(--brand-soft)',
+          color: 'var(--brand)', display: 'grid', placeItems: 'center', fontSize: 15,
+        }}>
+          {icon}
+        </div>
+        <Text strong style={{ fontSize: 15, color: 'var(--text-primary)' }}>{title}</Text>
       </div>
       {children}
     </div>
@@ -31,8 +37,8 @@ function Section({ icon, title, children }) {
 function Row({ label, children }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 16, padding: '7px 0' }}>
-      <Text type="secondary" style={{ flexShrink: 0 }}>{label}</Text>
-      <div style={{ textAlign: 'right' }}>{children}</div>
+      <Text type="secondary" style={{ flexShrink: 0, fontSize: 13 }}>{label}</Text>
+      <div style={{ textAlign: 'right', fontSize: 13 }}>{children}</div>
     </div>
   );
 }
