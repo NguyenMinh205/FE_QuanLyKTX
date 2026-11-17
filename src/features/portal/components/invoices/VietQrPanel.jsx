@@ -15,8 +15,8 @@ const qrImageUrl = (q) => `https://img.vietqr.io/image/${q.bankBin}-${q.accountN
   + `?amount=${q.amount}&addInfo=${encodeURIComponent(q.transferContent)}&accountName=${encodeURIComponent(q.accountName)}`;
 
 const Line = ({ label, children }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '1px solid var(--line)' }}>
-    <Text type="secondary" style={{ flexShrink: 0 }}>{label}</Text>
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--line-soft)' }}>
+    <Text type="secondary" style={{ flexShrink: 0, fontSize: 13 }}>{label}</Text>
     <div style={{ textAlign: 'right', minWidth: 0, wordBreak: 'break-word' }}>{children}</div>
   </div>
 );
@@ -28,24 +28,67 @@ export default function VietQrPanel({ invoice }) {
   const ready = qr && qr.amount === invoice.amount;
 
   return (
-    <div style={{ border: '1px solid var(--line)', borderRadius: 10, padding: 16 }}>
-      <Text strong><QrcodeOutlined style={{ color: 'var(--brand)' }} /> Chuyển khoản bằng mã VietQR</Text>
+    <div style={{
+      border: '1px solid var(--line)',
+      borderRadius: 12,
+      padding: 20,
+      background: '#FFFFFF',
+      boxShadow: 'var(--shadow-card)',
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+        <div style={{
+          width: 30, height: 30, borderRadius: 8, background: 'var(--brand-soft)',
+          color: 'var(--brand)', display: 'grid', placeItems: 'center', fontSize: 16,
+        }}>
+          <QrcodeOutlined />
+        </div>
+        <Text strong style={{ fontSize: 15, color: 'var(--text-primary)' }}>Chuyển khoản bằng mã VietQR</Text>
+      </div>
+
       {error && <Alert type="error" showIcon title={error} style={{ marginTop: 12 }} />}
       {!error && !ready && <Skeleton active paragraph={{ rows: 4 }} style={{ marginTop: 12 }} />}
       {!error && ready && (
-        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 12, alignItems: 'flex-start' }}>
-          <div style={{ width: 220, maxWidth: '100%', margin: '0 auto', textAlign: 'center' }}>
-            {imageFailed
-              ? <Alert type="warning" showIcon title="Không tải được ảnh QR" description="Chuyển khoản tay theo thông tin bên cạnh, nhớ ghi đúng nội dung." />
-              : <img src={qrImageUrl(qr)} alt={`Mã VietQR ${formatCurrency(qr.amount)}`} width={220} style={{ maxWidth: '100%', height: 'auto', display: 'block' }} onError={() => setImageFailed(true)} />}
-            <Text type="secondary" style={{ fontSize: 12 }}>Mở app ngân hàng → Quét mã</Text>
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginTop: 14, alignItems: 'flex-start' }}>
+          <div style={{
+            width: 220, maxWidth: '100%', margin: '0 auto', textAlign: 'center',
+            background: '#F8FAFC', padding: 12, borderRadius: 10, border: '1px solid var(--line-soft)',
+          }}>
+            {imageFailed ? (
+              <Alert type="warning" showIcon title="Không tải được ảnh QR" description="Chuyển khoản tay theo thông tin bên cạnh, nhớ ghi đúng nội dung." />
+            ) : (
+              <img
+                src={qrImageUrl(qr)}
+                alt={`Mã VietQR ${formatCurrency(qr.amount)}`}
+                width={200}
+                style={{ maxWidth: '100%', height: 'auto', display: 'block', margin: '0 auto', borderRadius: 8 }}
+                onError={() => setImageFailed(true)}
+              />
+            )}
+            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+              Mở app ngân hàng → Quét mã
+            </Text>
           </div>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <Line label="Số tiền"><Text strong style={{ color: '#CF1322' }}>{formatCurrency(qr.amount)}</Text></Line>
-            <Line label="Nội dung"><Text code copyable={{ text: qr.transferContent, tooltips: ['Sao chép', 'Đã sao chép'] }}>{qr.transferContent}</Text></Line>
-            <Line label="Số tài khoản"><Text copyable={{ tooltips: ['Sao chép', 'Đã sao chép'] }}>{qr.accountNumber}</Text></Line>
-            <Line label="Chủ tài khoản">{qr.accountName}</Line>
-            <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 8 }}>
+
+          <div style={{ flex: 1, minWidth: 240 }}>
+            <Line label="Số tiền">
+              <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--danger-text)' }}>
+                {formatCurrency(qr.amount)}
+              </span>
+            </Line>
+            <Line label="Nội dung">
+              <Text code copyable={{ text: qr.transferContent, tooltips: ['Sao chép', 'Đã sao chép'] }} style={{ fontWeight: 600, fontSize: 13 }}>
+                {qr.transferContent}
+              </Text>
+            </Line>
+            <Line label="Số tài khoản">
+              <Text copyable={{ tooltips: ['Sao chép', 'Đã sao chép'] }} style={{ fontWeight: 600 }}>
+                {qr.accountNumber}
+              </Text>
+            </Line>
+            <Line label="Chủ tài khoản">
+              <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{qr.accountName}</span>
+            </Line>
+            <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 12, lineHeight: 1.45 }}>
               Giữ nguyên số tiền và nội dung để văn phòng đối chiếu. Hóa đơn chuyển sang Đã thanh toán khi cán bộ xác nhận đã nhận tiền.
             </Text>
           </div>

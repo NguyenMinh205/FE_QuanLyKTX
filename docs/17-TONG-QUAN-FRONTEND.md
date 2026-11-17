@@ -264,7 +264,7 @@ Ngày tháng tính theo **ngày chạy**, nên "còn N ngày", "quá hạn" luô
 
 ## 9. Backend
 
-- 12/11/2026: bản BE nhóm đẩy lên (`b8c6cc9`) lệch `API.md` ở gần như mọi endpoint, còn lỗi thật. FE sửa lại BE theo hợp đồng trên nhánh **`fix/v2-api-contract`** của repo BE (chưa đẩy, chờ nhóm BE review). Chi tiết và cách chạy: **`16-YEU-CAU-API-BACKEND.md` mục 6**.
+- 12/11/2026: bản BE nhóm đẩy lên (`b8c6cc9`) lệch `API.md` ở gần như mọi endpoint, còn lỗi thật. FE sửa lại BE theo hợp đồng trên nhánh **`fix/v2-api-contract`** của repo BE (đã đẩy lên GitHub, chờ nhóm BE review và gộp). Chi tiết và cách chạy: **`16-YEU-CAU-API-BACKEND.md` mục 6**.
 - Đã kiểm với BE thật: cả 51 endpoint khớp dạng dữ liệu với mock; trọn vòng đời một hồ sơ qua 3 vai trò chạy thông trên giao diện (23/23 bước); mọi màn mở được theo 3 vai trò.
 - Chạy: MongoDB cục bộ + `seed.js` + BE, FE đặt `VITE_USE_MOCK=false` và mở đúng cổng `5173` (CORS). Checklist mục 37.
 - ⚠️ Một màn hỏng không còn kéo sập cả app: `ErrorBoundary` bọc riêng phần nội dung trong `AdminLayout`/`PortalLayout`, gắn theo đường dẫn. `DataTable` nhận dữ liệu không phải mảng thì báo lỗi rõ thay vì sập.

@@ -1944,7 +1944,7 @@ Nhánh `fix/pre-integration`. Dữ liệu giả, mở trang mới (F5) trước 
 
 ## 37. Nối backend thật + form đăng ký bắt buộc đủ (12/11/2026)
 
-FE nhánh `fix/be-integration`, BE nhánh `fix/v2-api-contract` (repo `BE_QLKTX`, chưa đẩy lên remote).
+FE nhánh `develop`, BE nhánh `fix/v2-api-contract` (repo `BE_QLKTX`, đã có trên GitHub — lấy về: `git fetch` rồi `git switch fix/v2-api-contract`, `npm install`).
 
 **Chạy với backend thật** — 4 cửa sổ, **CSDL cục bộ, không đụng cụm Atlas chung**:
 
