@@ -42,7 +42,7 @@ export default function UsersPage() {
 
   const showError = (err) => {
     const code = getErrorCode(err);
-    if (code === 'LAST_ACTIVE_ADMIN' || code === 'CANNOT_MODIFY_SELF') {
+    if (['LAST_ACTIVE_ADMIN', 'CANNOT_MODIFY_SELF', 'STUDENT_INACTIVE'].includes(code)) {
       modal.warning({ title: 'Không thực hiện được', content: getErrorMessage(err) });
     } else {
       message.error(getErrorMessage(err));
@@ -151,7 +151,7 @@ export default function UsersPage() {
       <PageHeader
         breadcrumb={['Quản trị hệ thống', 'Tài khoản']}
         title="Quản lý tài khoản"
-        description="Tạo tài khoản Quản trị, Trưởng ban KTX và Cán bộ quản sinh. Tài khoản sinh viên do hệ thống tự cấp khi duyệt đơn KTX."
+        description="Tạo tài khoản Quản trị, Trưởng ban KTX và Cán bộ quản sinh. Tài khoản sinh viên do hệ thống tự cấp khi sinh viên đăng ký KTX."
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setFormUser({})}>Thêm tài khoản cán bộ</Button>}
       />
 

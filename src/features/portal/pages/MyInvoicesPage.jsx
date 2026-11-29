@@ -98,6 +98,7 @@ function MyInvoicesView({ searchParams }) {
   const handleSandboxPaid = (result, msg) => {
     refetchList();
     refetchDetail();
+    window.dispatchEvent(new Event('portal:residence-changed'));
     if (result?.contractActivated) {
       notification.success({
         title: 'Đã thanh toán & Kích hoạt hợp đồng KTX!',

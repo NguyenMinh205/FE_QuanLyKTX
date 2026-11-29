@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Layout, Dropdown, Grid, Typography, Tooltip } from 'antd';
 import {
   HomeOutlined, BankOutlined, DollarOutlined, ToolOutlined,
@@ -34,10 +35,18 @@ export default function PortalLayout() {
   const isMobile = !screens.md;
 
   const canFetchPortal = !user?.mustChangePassword;
-  const { data: residence } = useApi(
+  const { data: residence, refetch: refetchResidence } = useApi(
     () => (canFetchPortal ? portalApi.getMyResidence() : Promise.resolve({ data: { data: null } })),
     [canFetchPortal, location.pathname],
   );
+
+  useEffect(() => {
+    if (!canFetchPortal) return undefined;
+    const onChanged = () => refetchResidence();
+    window.addEventListener('portal:residence-changed', onChanged);
+    return () => window.removeEventListener('portal:residence-changed', onChanged);
+  }, [canFetchPortal, refetchResidence]);
+
   const hasActive = residence?.hasResidence === true;
   const hasAnyCurrent = hasActive || residence?.hasPendingPayment === true;
   const roomText = residence?.contract?.room ? `Phòng ${roomLabelOf(residence.contract.room)}` : null;
@@ -51,7 +60,7 @@ export default function PortalLayout() {
   const lockHint = (tab) => (
     tab.needsActive
       ? 'Mở sau khi hoàn tất đóng phí và hợp đồng kích hoạt'
-      : 'Mở sau khi đơn đăng ký KTX được duyệt'
+      : 'Mở sau khi bạn đăng ký giữ chỗ phòng KTX'
   );
 
   const go = (tab) => {

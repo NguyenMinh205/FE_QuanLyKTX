@@ -4,7 +4,7 @@ import { GENDER, ROOM_TIER } from '../../../constants/statuses';
 import { formatCurrency } from '../../../utils/formatter';
 
 const { Text } = Typography;
-const TIER_SHORT = { high_quality: 'CLC', standard: 'TC', basic: 'CB' };
+const TIER_SHORT = { high_quality: 'CLC', standard: 'TC' };
 
 /** Ô phòng kiến trúc phẳng: nền trắng sắc nét + thanh trạng thái 3px cạnh trái + nhãn giới tính trầm */
 export default function RoomTile({ room, selected, onSelect }) {

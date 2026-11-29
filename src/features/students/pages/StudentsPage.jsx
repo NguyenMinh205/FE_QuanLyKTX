@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   Button, Tag, Select, App, Card, Typography, Tooltip,
 } from 'antd';
-import { PlusOutlined, FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
+import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useApi } from '../../../hooks/useApi';
 import { useAuth } from '../../../context/AuthContext';
 import { can } from '../../../utils/permission';
@@ -45,12 +45,11 @@ export default function StudentsPage() {
   const hasFilter = filters.search || filters.gender || filters.faculty || filters.hasAccount !== undefined || filters.status !== 'active';
   const reloadAll = () => { refetch(); setDetailVersion((v) => v + 1); };
 
-  const openAdd = () => { setEditing(null); setFormOpen(true); };
   const openEdit = (s) => { setEditing(s); setFormOpen(true); };
 
   const confirmDeactivate = (s) => modal.confirm({
     title: `Vô hiệu hóa ${s.fullName} (${s.studentCode})?`,
-    content: 'Hồ sơ ẩn khỏi danh sách đang hoạt động. Không làm được khi sinh viên còn hợp đồng, đơn chờ duyệt hoặc còn nợ (FR-14).',
+    content: 'Hồ sơ sẽ ẩn khỏi danh sách đang hoạt động và tự động khóa tài khoản đăng nhập tương ứng. Không làm được khi sinh viên còn hợp đồng hiệu lực/giữ chỗ, tiền cọc chưa hoàn hoặc còn công nợ.',
     okText: 'Vô hiệu hóa', okButtonProps: { danger: true }, cancelText: 'Hủy',
     onOk: async () => {
       try {
@@ -60,6 +59,21 @@ export default function StudentsPage() {
         refetch();
       } catch (err) {
         modal.warning({ title: 'Không vô hiệu hóa được', content: getErrorMessage(err) });
+      }
+    },
+  });
+
+  const confirmActivate = (s) => modal.confirm({
+    title: `Kích hoạt lại hồ sơ ${s.fullName} (${s.studentCode})?`,
+    content: 'Hồ sơ sẽ quay lại trạng thái hoạt động và tự động mở khóa tài khoản đăng nhập (nếu sinh viên đã có tài khoản).',
+    okText: 'Kích hoạt lại', cancelText: 'Hủy',
+    onOk: async () => {
+      try {
+        const res = await studentApi.activate(s.id);
+        message.success(res.data.message);
+        reloadAll();
+      } catch (err) {
+        modal.warning({ title: 'Không kích hoạt được', content: getErrorMessage(err) });
       }
     },
   });
@@ -105,12 +119,11 @@ export default function StudentsPage() {
       <PageHeader
         breadcrumb={['Sinh viên']}
         title="Quản lý sinh viên"
-        description="Hồ sơ sinh viên, chỗ ở hiện tại và công nợ. Tài khoản đăng nhập được cấp khi duyệt đơn ở ký túc xá."
+        description="Hồ sơ sinh viên cư trú, chỗ ở hiện tại và công nợ. Hồ sơ và tài khoản được tạo tự động khi sinh viên đăng ký KTX, hoặc nạp danh mục chuẩn từ Phòng Đào tạo."
         extra={can(user, 'student:create') && (
-          <>
-            <Button icon={<FileExcelOutlined />} onClick={() => setImportOpen(true)}>Nhập từ Excel</Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={openAdd}>Thêm sinh viên</Button>
-          </>
+          <Tooltip title="Nạp danh mục sinh viên chuẩn từ Phòng Đào tạo để đối chiếu MSSV/CCCD khi sinh viên đăng ký KTX">
+            <Button icon={<FileExcelOutlined />} onClick={() => setImportOpen(true)}>Nhập danh mục từ Excel</Button>
+          </Tooltip>
         )}
       />
 
@@ -160,9 +173,10 @@ export default function StudentsPage() {
         onEdit={openEdit}
         onReset={confirmReset}
         onDeactivate={confirmDeactivate}
+        onActivate={confirmActivate}
       />
       <StudentFormModal
-        open={formOpen}
+        open={formOpen && !!editing}
         student={editing}
         onCancel={() => setFormOpen(false)}
         onSaved={() => { setFormOpen(false); reloadAll(); }}

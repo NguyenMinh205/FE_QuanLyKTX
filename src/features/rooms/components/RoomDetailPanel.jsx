@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import {
   Card, Button, Tag, Typography, Divider, Skeleton, Alert, Space, Empty,
 } from 'antd';
-import { CloseOutlined, EditOutlined, CheckCircleOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { CloseOutlined, EditOutlined, CheckCircleOutlined, ClockCircleOutlined, ExportOutlined } from '@ant-design/icons';
 import { useApi } from '../../../hooks/useApi';
 import { roomApi } from '../api/room.api';
 import { formatCurrency } from '../../../utils/formatter';
@@ -71,12 +72,6 @@ export default function RoomDetailPanel({ roomId, version, canEditRoom, onClose,
                 {room.occupied ?? 0}/{room.capacity} chỗ · Còn {room.availableSlots ?? 0} trống
               </Text>
             </div>
-            {room.pendingApplications > 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: 13 }}>
-                <Text type="secondary">Đơn chờ duyệt vào phòng</Text>
-                <Tag color="warning" style={{ margin: 0 }}>{room.pendingApplications} đơn</Tag>
-              </div>
-            )}
 
             {room.amenities?.length > 0 && (
               <div style={{ marginTop: 10 }}>
@@ -108,8 +103,15 @@ export default function RoomDetailPanel({ roomId, version, canEditRoom, onClose,
                       <Text strong ellipsis>{occ.fullName}</Text>
                       <StatusTag type="contract" value={occ.contractStatus} />
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
-                      {occ.studentCode}{occ.className ? ` · ${occ.className}` : ''} · {occ.contractCode}
+                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span>{occ.studentCode}{occ.className ? ` · ${occ.className}` : ''} ·</span>
+                      <Link
+                        to={`/admin/contracts?contractId=${encodeURIComponent(occ.contractId)}`}
+                        style={{ fontWeight: 500 }}
+                        className="mono"
+                      >
+                        {occ.contractCode} <ExportOutlined style={{ fontSize: 10 }} />
+                      </Link>
                     </div>
                     {occ.contractStatus === 'active' && (
                       <div style={{ fontSize: 11, marginTop: 4, color: occ.checkedInAt ? 'var(--success-text)' : 'var(--warning-text)' }}>

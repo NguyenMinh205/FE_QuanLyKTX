@@ -35,6 +35,8 @@ export default function NoResidenceHome({ profile, onApplied }) {
   );
 
   const selectedPeriodId = Form.useWatch('periodId', form);
+  const selectedRoomChoice = Form.useWatch('roomChoice', form);
+  const selectedTerm = Form.useWatch('term', form);
   const eligiblePeriods = (Array.isArray(openPeriods) ? openPeriods : []).filter((p) => !p.eligibility || p.eligibility.eligible);
   const selectedPeriod = eligiblePeriods.find((p) => p.id === selectedPeriodId);
 
@@ -45,19 +47,35 @@ export default function NoResidenceHome({ profile, onApplied }) {
     [applyOpen, selectedPeriodId, profile?.gender],
   );
 
-  const roomTypeOptions = useMemo(() => {
-    const types = Array.isArray(roomsMeta?.roomTypes) ? roomsMeta.roomTypes : [];
-    return types.map((t) => {
-      const locked = t.isFull || t.availableSlots <= 0;
-      return {
-        value: t.key,
-        disabled: locked,
-        label: locked
-          ? `${ROOM_TIER[t.roomTier]?.label || t.roomTier} · ${t.capacity} người — ${formatCurrency(t.pricePerMonth)}/th (Hết chỗ · Đã khóa)`
-          : `${ROOM_TIER[t.roomTier]?.label || t.roomTier} · ${t.capacity} người — ${formatCurrency(t.pricePerMonth)}/th (Còn ${t.availableSlots} chỗ)`,
-      };
-    });
-  }, [roomsMeta]);
+  const roomTypes = useMemo(() => (Array.isArray(roomsMeta?.roomTypes) ? roomsMeta.roomTypes : []), [roomsMeta]);
+  const selectedRoomType = useMemo(
+    () => roomTypes.find((t) => t.key === selectedRoomChoice) || null,
+    [roomTypes, selectedRoomChoice],
+  );
+  const feePreview = useMemo(() => {
+    const months = CONTRACT_TERM[selectedTerm]?.months || 0;
+    if (!selectedRoomType || !months) return null;
+    const roomFee = (selectedRoomType.pricePerMonth || 0) * months;
+    const deposit = selectedRoomType.depositAmount ?? 500000;
+    return {
+      months,
+      pricePerMonth: selectedRoomType.pricePerMonth || 0,
+      roomFee,
+      deposit,
+      total: roomFee + deposit,
+    };
+  }, [selectedRoomType, selectedTerm]);
+
+  const roomTypeOptions = useMemo(() => roomTypes.map((t) => {
+    const locked = t.isFull || t.availableSlots <= 0;
+    return {
+      value: t.key,
+      disabled: locked,
+      label: locked
+        ? `${ROOM_TIER[t.roomTier]?.label || t.roomTier} · ${t.capacity} người — ${formatCurrency(t.pricePerMonth)}/th (Hết chỗ · Đã khóa)`
+        : `${ROOM_TIER[t.roomTier]?.label || t.roomTier} · ${t.capacity} người — ${formatCurrency(t.pricePerMonth)}/th (Còn ${t.availableSlots} chỗ)`,
+    };
+  }), [roomTypes]);
 
   const handlePortalApply = async (values) => {
     setSaving(true);
@@ -79,6 +97,7 @@ export default function NoResidenceHome({ profile, onApplied }) {
       setApplyOpen(false);
       form.resetFields();
       refetch();
+      window.dispatchEvent(new Event('portal:residence-changed'));
       onApplied?.();
     } catch (err) {
       message.error(getErrorMessage(err));
@@ -142,6 +161,31 @@ export default function NoResidenceHome({ profile, onApplied }) {
                 }))}
               />
             </Form.Item>
+
+            {feePreview && (
+              <div style={{
+                padding: '12px 14px',
+                borderRadius: 10,
+                background: 'var(--brand-soft)',
+                border: '1px solid var(--brand-border)',
+              }}>
+                <Text strong style={{ display: 'block', marginBottom: 8, color: 'var(--brand-deep)' }}>
+                  Dự tính 01 hóa đơn đầu kỳ cần đóng (hạn 7 ngày)
+                </Text>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
+                  <Text type="secondary">Tiền phòng ({formatCurrency(feePreview.pricePerMonth)} × {feePreview.months} tháng)</Text>
+                  <Text className="mono">{formatCurrency(feePreview.roomFee)}</Text>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 8 }}>
+                  <Text type="secondary">Tiền đặt cọc tài sản (hoàn lại khi thanh lý)</Text>
+                  <Text className="mono">{formatCurrency(feePreview.deposit)}</Text>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px dashed var(--brand-border)' }}>
+                  <Text strong>Tổng thanh toán</Text>
+                  <Text strong className="mono" style={{ fontSize: 15, color: 'var(--brand-hover)' }}>{formatCurrency(feePreview.total)}</Text>
+                </div>
+              </div>
+            )}
           </>
         )}
       </Form>

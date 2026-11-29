@@ -19,7 +19,7 @@ export default function StudentFormModal({ open, student, onCancel, onSaved }) {
   const [saving, setSaving] = useState(false);
   const isEdit = !!student;
   // Mở sửa từ drawer chi tiết nên có `contracts`; thiếu thì chỉ dựa vào `residence`
-  const genderLocked = isEdit && (!!student.residence || !!student.contracts?.some((c) => ['pending', 'pending_payment'].includes(c.status)));
+  const genderLocked = isEdit && (!!student.residence || !!student.contracts?.some((c) => ['pending_payment', 'active'].includes(c.status)));
 
   useEffect(() => {
     if (!open) return;
@@ -81,7 +81,7 @@ export default function StudentFormModal({ open, student, onCancel, onSaved }) {
             <Form.Item
               name="gender" label="Giới tính" rules={[{ required: true, message: 'Chọn giới tính' }]}
               // BR-01: đang ở hoặc có đơn chờ duyệt thì giường thuộc phòng theo giới tính hiện tại — khóa ô (backend cũng chặn, 422)
-              extra={genderLocked ? 'Đang ở hoặc có đơn chờ duyệt — thanh lý / từ chối đơn trước khi đổi giới tính' : 'Quyết định tòa và phòng được xếp'}
+              extra={genderLocked ? 'Đang có hợp đồng hiệu lực hoặc đang giữ chỗ — cần thanh lý/hủy trước khi đổi giới tính' : 'Quyết định phòng được xếp cho sinh viên'}
             >
               <Select options={GENDER_OPTIONS} placeholder="Chọn giới tính" disabled={genderLocked} />
             </Form.Item>
@@ -107,7 +107,7 @@ export default function StudentFormModal({ open, student, onCancel, onSaved }) {
             </Form.Item>
           </Col>
           <Col xs={24} sm={14}>
-            <Form.Item name="email" label="Email" rules={[{ required: true, message: 'Nhập email' }, { type: 'email', message: 'Email không hợp lệ' }]} extra="Dùng để gửi kết quả duyệt đơn">
+            <Form.Item name="email" label="Email" rules={[{ required: true, message: 'Nhập email' }, { type: 'email', message: 'Email không hợp lệ' }]} extra="Dùng để đăng nhập, tra cứu hợp đồng và nhận thông báo KTX">
               <Input placeholder="VD: an.nv@gmail.com" />
             </Form.Item>
           </Col>

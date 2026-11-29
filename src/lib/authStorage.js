@@ -19,8 +19,31 @@ const safe = (fn, fallback = null) => {
 /** Kho đang chứa phiên hiện tại (nếu có) */
 const activeStore = () => stores().find((s) => safe(() => s.getItem(TOKEN_KEY)));
 
+/** Giải mã phần payload JWT phía client chỉ để kiểm tra hạn `exp` (không thay thế xác thực chữ ký ở BE) */
+export const isJwtExpired = (token) => {
+  if (typeof token !== 'string') return true;
+  const parts = token.split('.');
+  if (parts.length !== 3) return true;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const payload = JSON.parse(globalThis.atob(padded));
+    return typeof payload?.exp === 'number' && payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+};
+
 export const authStorage = {
-  getToken: () => safe(() => activeStore()?.getItem(TOKEN_KEY) ?? null),
+  getToken: () => safe(() => {
+    const token = activeStore()?.getItem(TOKEN_KEY) ?? null;
+    if (!token) return null;
+    if (isJwtExpired(token)) {
+      authStorage.clear();
+      return null;
+    }
+    return token;
+  }),
 
   getUser: () => safe(() => JSON.parse(activeStore()?.getItem(USER_KEY) || 'null')),
 
@@ -32,6 +55,11 @@ export const authStorage = {
       store.setItem(USER_KEY, JSON.stringify(user));
     });
   },
+
+  /** Cập nhật JWT mới trong đúng kho đang dùng (VD sau khi đổi mật khẩu xoay vòng tokenVersion) */
+  updateToken: (token) => safe(() => {
+    if (token) activeStore()?.setItem(TOKEN_KEY, token);
+  }),
 
   /** Cập nhật thông tin người dùng trong đúng kho đang dùng (VD sau khi đổi mật khẩu) */
   updateUser: (user) => safe(() => activeStore()?.setItem(USER_KEY, JSON.stringify(user))),

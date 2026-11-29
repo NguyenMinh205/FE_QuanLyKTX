@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Form, Input, InputNumber, Select, Radio, Switch, Row, Col, Button, App } from 'antd';
+import { Modal, Form, Input, InputNumber, Select, Radio, Switch, Row, Col, Button, Alert, App } from 'antd';
 import { roomApi } from '../api/room.api';
 import {
   GENDER_OPTIONS, ROOM_CAPACITY_OPTIONS, ROOM_TIER_OPTIONS, suggestedPriceOf,
@@ -17,8 +17,8 @@ const DEFAULT_DEPOSIT = 500000;
 const moneyFormatter = (v) => (v === undefined || v === null || v === '' ? '' : Number(v).toLocaleString('vi-VN'));
 const moneyParser = (v) => (v ? v.replace(/\D/g, '') : '');
 
-const moneyInput = (label) => (
-  <InputNumber aria-label={label} style={{ width: '100%' }} min={0} max={100000000} step={10000} precision={0} suffix="đ" formatter={moneyFormatter} parser={moneyParser} />
+const moneyInput = (label, disabled = false) => (
+  <InputNumber aria-label={label} disabled={disabled} style={{ width: '100%' }} min={0} max={100000000} step={10000} precision={0} suffix="đ" formatter={moneyFormatter} parser={moneyParser} />
 );
 
 /** Thêm / sửa phòng cấp Phòng (HaUI bảng giá 2026–2027 — không sinh giường lẻ) */
@@ -28,6 +28,7 @@ export default function RoomFormModal({ open, room, buildings, defaultBuildingId
   const [saving, setSaving] = useState(false);
   const isEdit = !!room;
   const occupied = room?.occupied || 0;
+  const configLocked = isEdit && occupied > 0;
   const genderLocked = isEdit && (occupied > 0 || (room?.pendingApplications || 0) > 0);
 
   const buildingId = Form.useWatch('buildingId', form);
@@ -91,6 +92,15 @@ export default function RoomFormModal({ open, room, buildings, defaultBuildingId
       width={620}
     >
       <Form form={form} layout="vertical" onFinish={handleSubmit} style={{ marginTop: 12 }}>
+        {configLocked && (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 14 }}
+            title={`Phòng đang có ${occupied} sinh viên ở hoặc giữ chỗ`}
+            description="Hạng phòng, sức chứa, giới tính, đơn giá thuê và tiền cọc đã được khóa để giữ nguyên hợp đồng hiệu lực và quy tắc chuyển phòng cùng hạng. Bạn vẫn có thể cập nhật số phòng, tầng, tiện ích và trạng thái bảo trì."
+          />
+        )}
         <Row gutter={16}>
           <Col span={12}>
             <Form.Item name="buildingId" label="Tòa nhà" rules={[{ required: true, message: 'Chọn tòa nhà' }]}>
@@ -124,8 +134,10 @@ export default function RoomFormModal({ open, room, buildings, defaultBuildingId
             <Form.Item
               name="roomTier" label="Hạng phòng (Bảng giá 2026–2027)"
               rules={[{ required: true, message: 'Chọn hạng phòng' }]}
+              extra={configLocked ? 'Chỉ đổi được khi phòng trống' : undefined}
             >
               <Select
+                disabled={configLocked}
                 options={ROOM_TIER_OPTIONS}
                 onChange={(tier) => {
                   form.setFieldsValue({
@@ -140,11 +152,12 @@ export default function RoomFormModal({ open, room, buildings, defaultBuildingId
             <Form.Item
               name="capacity" label="Sức chứa phòng"
               rules={[{ required: true, message: 'Chọn sức chứa' }]}
-              extra={occupied > 0 ? `Đang có ${occupied} người giữ chỗ — không hạ thấp hơn ${occupied}` : undefined}
+              extra={configLocked ? `Đang có ${occupied} người — chỉ đổi sức chứa khi phòng trống` : undefined}
             >
               <Radio.Group
+                disabled={configLocked}
                 optionType="button" buttonStyle="solid"
-                options={ROOM_CAPACITY_OPTIONS.map((o) => ({ ...o, disabled: o.value < occupied }))}
+                options={ROOM_CAPACITY_OPTIONS}
               />
             </Form.Item>
           </Col>
@@ -176,21 +189,27 @@ export default function RoomFormModal({ open, room, buildings, defaultBuildingId
             <Form.Item
               name="pricePerMonth" label="Đơn giá thuê (VNĐ/SV/tháng)"
               rules={[{ required: true, message: 'Nhập đơn giá thuê' }]}
-              extra={suggested != null && (
-                <span>
-                  Giá chuẩn HaUI 2026–2027: <b>{formatCurrency(suggested)}</b>{' '}
-                  <Button type="link" size="small" style={{ padding: 0 }} onClick={() => form.setFieldValue('pricePerMonth', suggested)}>
-                    Áp dụng
-                  </Button>
-                </span>
-              )}
+              extra={configLocked
+                ? 'Khóa đơn giá khi phòng đang có người ở/giữ chỗ'
+                : (suggested != null && (
+                  <span>
+                    Giá chuẩn HaUI 2026–2027: <b>{formatCurrency(suggested)}</b>{' '}
+                    <Button type="link" size="small" style={{ padding: 0 }} onClick={() => form.setFieldValue('pricePerMonth', suggested)}>
+                      Áp dụng
+                    </Button>
+                  </span>
+                ))}
             >
-              {moneyInput('Đơn giá thuê')}
+              {moneyInput('Đơn giá thuê', configLocked)}
             </Form.Item>
           </Col>
           <Col span={12}>
-            <Form.Item name="depositAmount" label="Tiền cọc tài sản" rules={[{ required: true, message: 'Nhập tiền cọc' }]}>
-              {moneyInput('Tiền cọc')}
+            <Form.Item
+              name="depositAmount" label="Tiền cọc tài sản"
+              rules={[{ required: true, message: 'Nhập tiền cọc' }]}
+              extra={configLocked ? 'Khóa tiền cọc khi phòng đang có người ở/giữ chỗ' : undefined}
+            >
+              {moneyInput('Tiền cọc', configLocked)}
             </Form.Item>
           </Col>
         </Row>

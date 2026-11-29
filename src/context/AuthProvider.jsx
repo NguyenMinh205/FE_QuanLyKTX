@@ -43,8 +43,9 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  /** Ghép thêm thông tin vào người dùng hiện tại, VD { mustChangePassword: false } sau khi đổi mật khẩu */
-  const updateUser = useCallback((patch) => {
+  /** Ghép thêm thông tin vào người dùng hiện tại, kèm xoay vòng JWT mới (VD sau khi đổi mật khẩu) */
+  const updateUser = useCallback((patch, nextToken = null) => {
+    if (nextToken) authStorage.updateToken(nextToken);
     setUser((prev) => {
       if (!prev) return prev;
       const next = { ...prev, ...patch };

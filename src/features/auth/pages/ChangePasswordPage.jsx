@@ -25,10 +25,11 @@ export default function ChangePasswordPage() {
   const handleSubmit = async ({ oldPassword, newPassword }) => {
     setSaving(true);
     try {
-      await authApi.changePassword({ oldPassword, newPassword });
+      const res = await authApi.changePassword({ oldPassword, newPassword });
+      const rotatedToken = res.data?.data?.token ?? null;
       message.success('Đổi mật khẩu thành công');
       form.resetFields();
-      updateUser({ mustChangePassword: false });
+      updateUser({ mustChangePassword: false }, rotatedToken);
       navigate(homePathOf(user.role), { replace: true });
     } catch (err) {
       const fieldErrors = getFieldErrors(err);

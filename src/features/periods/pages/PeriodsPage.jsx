@@ -209,7 +209,7 @@ export default function PeriodsPage() {
             <DetailLine label="Cơ sở áp dụng"><StatusTag type="campus" value={detailPeriod.campus} /></DetailLine>
             <DetailLine label="Đối tượng"><StatusTag type="cohort" value={detailPeriod.targetCohort} /></DetailLine>
             <DetailLine label="Khung ngày">{formatDate(detailPeriod.startDate)} → {formatDate(detailPeriod.endDate)}</DetailLine>
-            <DetailLine label="Hạn đóng phí">{detailPeriod.paymentDeadlineDays} ngày sau khi duyệt</DetailLine>
+            <DetailLine label="Hạn đóng phí">{detailPeriod.paymentDeadlineDays} ngày kể từ khi đăng ký</DetailLine>
             <DetailLine label="Gói kỳ hạn">
               <Space size={4} wrap style={{ justifyContent: 'flex-end' }}>
                 {(detailPeriod.allowedTerms || []).map((t) => <Tag key={t} style={{ margin: 0 }}>{CONTRACT_TERM[t]?.label || t}</Tag>)}

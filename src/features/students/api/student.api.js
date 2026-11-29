@@ -8,4 +8,5 @@ export const studentApi = {
   update:     (id, data) => axiosClient.put(`/students/${id}`, data),
   importMany: (data)     => axiosClient.post('/students/import', data),
   deactivate: (id)       => axiosClient.patch(`/students/${id}/deactivate`),
+  activate:   (id)       => axiosClient.patch(`/students/${id}/activate`),
 };

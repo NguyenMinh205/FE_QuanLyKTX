@@ -77,7 +77,7 @@ export default function ImportStudentsModal({ open, onClose }) {
   return (
     <Modal
       open={open}
-      title={<span><FileExcelOutlined style={{ color: 'var(--success-text)' }} /> Nhập sinh viên từ Excel</span>}
+      title={<span><FileExcelOutlined style={{ color: 'var(--success-text)' }} /> Nhập danh mục sinh viên chuẩn từ Excel</span>}
       onCancel={close}
       width={760}
       destroyOnHidden
@@ -107,7 +107,7 @@ export default function ImportStudentsModal({ open, onClose }) {
       ) : (
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-            <Text type="secondary">Dùng đúng file mẫu. Tối đa {MAX_IMPORT_ROWS} dòng mỗi lần; nhập chỉ tạo hồ sơ, không tạo tài khoản.</Text>
+            <Text type="secondary">Dùng để nạp trước danh sách sinh viên chuẩn từ Phòng Đào tạo nhằm đối chiếu MSSV/CCCD khi sinh viên tự đăng ký KTX. Tối đa {MAX_IMPORT_ROWS} dòng mỗi lần; chỉ nạp hồ sơ, không tạo tài khoản.</Text>
             <Button icon={<DownloadOutlined />} onClick={() => downloadStudentTemplate().catch((err) => setError(err.message))}>Tải file mẫu</Button>
           </div>
           <Upload.Dragger accept=".xlsx" multiple={false} showUploadList={false} beforeUpload={pick} disabled={busy} aria-label="Chọn file Excel">

@@ -25,7 +25,7 @@ function Line({ label, children, mono }) {
   );
 }
 
-/** Tra cứu tiến độ đơn & Tự hủy đơn đang pending (công khai) */
+/** Tra cứu tiến độ đăng ký & Tự hủy hợp đồng đang chờ đóng phí (công khai) */
 export default function ApplicationStatusPage() {
   const navigate = useNavigate();
   const { message } = App.useApp();
@@ -108,12 +108,12 @@ export default function ApplicationStatusPage() {
           >
             <Line label="Nộp lúc" mono>{formatDateTime(app.submittedAt || app.createdAt)}</Line>
             <Line label="Cơ sở">{app.campusName || app.room?.campusName || CAMPUS[app.campus || app.room?.campus]?.label || '—'}</Line>
-            <Line label={app.room ? 'Phòng đã xếp' : 'Xếp phòng'}>
+            <Line label="Phòng đã xếp">
               {app.room
                 ? `${app.room.buildingName} · Phòng ${roomLabelOf(app.room)}`
                 : (app.preferredRoomTier
-                  ? `${ROOM_TIER[app.preferredRoomTier]?.label || app.preferredRoomTier}${app.preferredCapacity ? ` (${app.preferredCapacity} người)` : ''} — Chờ xếp tầng thấp → cao`
-                  : 'Chờ xếp từ tầng thấp → cao')}
+                  ? `${ROOM_TIER[app.preferredRoomTier]?.label || app.preferredRoomTier}${app.preferredCapacity ? ` (${app.preferredCapacity} người)` : ''}`
+                  : '—')}
             </Line>
             <Line label="Gói thuê">{CONTRACT_TERM[app.term]?.label || app.term}</Line>
             <Line label="Phí phòng + Tiền cọc" mono>{formatCurrency((app.totalRoomFee || 0) + (app.depositAmount || 0))}</Line>
@@ -155,7 +155,7 @@ export default function ApplicationStatusPage() {
 
             {app.status === 'cancelled' && (
               <Alert
-                type="warning" showIcon title="Đơn / Hợp đồng đã bị hủy"
+                type="warning" showIcon title="Hợp đồng giữ chỗ đã bị hủy"
                 description={`Lý do: ${app.cancelReason || 'Đã hủy theo yêu cầu hoặc quá hạn đóng phí'}`}
                 action={<Button onClick={() => navigate('/apply')}>Đăng ký lại</Button>}
               />

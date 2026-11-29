@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Form, Input, InputNumber, Select, DatePicker, Row, Col, Alert, App } from 'antd';
+import { Modal, Form, Input, InputNumber, Select, DatePicker, Row, Col, Alert, Collapse, App } from 'antd';
 import dayjs from 'dayjs';
 import { periodApi } from '../api/period.api';
 import {
@@ -139,18 +139,31 @@ export default function PeriodFormModal({ open, period, onCancel, onSaved }) {
           <Select mode="multiple" options={CONTRACT_TERM_OPTIONS} placeholder="Chọn các gói kỳ hạn hợp lệ" />
         </Form.Item>
 
-        <Row gutter={16}>
-          <Col xs={24} md={12}>
-            <Form.Item name="allowedFaculties" label="Chỉ tiếp nhận Khoa/Ngành (bỏ trống = tất cả)">
-              <Select mode="tags" options={FACULTY_OPTIONS} placeholder="VD: Ngoại ngữ, Công nghệ Hóa..." />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={12}>
-            <Form.Item name="excludedFaculties" label="Loại trừ Khoa/Ngành">
-              <Select mode="tags" options={FACULTY_OPTIONS} placeholder="Các ngành không thuộc đợt này" />
-            </Form.Item>
-          </Col>
-        </Row>
+        <Collapse
+          ghost
+          size="small"
+          defaultActiveKey={period?.allowedFaculties?.length || period?.excludedFaculties?.length ? ['faculty'] : []}
+          style={{ marginBottom: 12, border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface-subtle)' }}
+          items={[{
+            key: 'faculty',
+            forceRender: true,
+            label: 'Lọc nâng cao theo Khoa / Ngành (mặc định tiếp nhận tất cả các khoa)',
+            children: (
+              <Row gutter={16}>
+                <Col xs={24} md={12}>
+                  <Form.Item name="allowedFaculties" label="Chỉ tiếp nhận Khoa/Ngành" style={{ marginBottom: 4 }}>
+                    <Select mode="tags" options={FACULTY_OPTIONS} placeholder="Bỏ trống = tất cả các khoa" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item name="excludedFaculties" label="Loại trừ Khoa/Ngành" style={{ marginBottom: 4 }}>
+                    <Select mode="tags" options={FACULTY_OPTIONS} placeholder="Các ngành không nhận ở đợt này" />
+                  </Form.Item>
+                </Col>
+              </Row>
+            ),
+          }]}
+        />
 
         <Form.Item name="description" label="Mô tả / Hướng dẫn" style={{ marginBottom: 0 }}>
           <Input.TextArea rows={2} maxLength={500} placeholder="Thông tin hiển thị cho sinh viên trên trang công khai" />

@@ -3,7 +3,8 @@ import {
   Drawer, Typography, Tag, Space, Button, Skeleton, Alert, Empty, Tooltip,
 } from 'antd';
 import {
-  IdcardOutlined, HomeOutlined, HistoryOutlined, FileTextOutlined, EditOutlined, KeyOutlined, StopOutlined,
+  IdcardOutlined, HomeOutlined, HistoryOutlined, FileTextOutlined,
+  EditOutlined, KeyOutlined, StopOutlined, CheckCircleOutlined,
 } from '@ant-design/icons';
 import { useApi } from '../../../hooks/useApi';
 import { studentApi } from '../api/student.api';
@@ -38,7 +39,7 @@ const Row = ({ label, children }) => (
  * `version` đổi khi trang cha vừa sửa / đặt lại mật khẩu để tải lại.
  */
 export default function StudentDetailDrawer({
-  studentId, version, onClose, canEdit, canReset, canDeactivate, onEdit, onReset, onDeactivate,
+  studentId, version, onClose, canEdit, canReset, canDeactivate, onEdit, onReset, onDeactivate, onActivate,
 }) {
   const { data: s, error } = useApi(
     () => (studentId ? studentApi.getById(studentId) : Promise.resolve({ data: { data: null } })),
@@ -46,11 +47,14 @@ export default function StudentDetailDrawer({
   );
   const ready = s && s.id === studentId;
   const c = ready ? s.currentContract : null;
+  const hasUnrefundedDeposit = ready && (s.contracts || []).some(
+    (x) => x.status === 'terminated' && !x.isDepositRefunded && Number(x.depositAmount) > 0,
+  );
   // FR-14: khóa sẵn nút thay vì để bấm rồi mới báo lỗi — backend vẫn kiểm lại
   const deactivateBlock = !ready ? null
-    : c ? 'Sinh viên còn hợp đồng ở ký túc xá — thanh lý trước'
-      : s.contracts.some((x) => x.status === 'pending') ? 'Sinh viên còn đơn đăng ký chờ duyệt'
-        : s.totalDebt > 0 ? 'Sinh viên còn hóa đơn chưa trả' : null;
+    : c ? 'Sinh viên đang có hợp đồng hiệu lực hoặc đang giữ chỗ — cần thanh lý/hủy trước'
+      : hasUnrefundedDeposit ? 'Sinh viên còn tiền đặt cọc chưa quyết toán hoàn trả — hoàn cọc trước'
+        : s.totalDebt > 0 ? 'Sinh viên còn hóa đơn cá nhân chưa thanh toán' : null;
 
   return (
     <Drawer
@@ -69,11 +73,14 @@ export default function StudentDetailDrawer({
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
           <Space wrap>
             {canEdit && s.status === 'active' && <Button icon={<EditOutlined />} onClick={() => onEdit(s)}>Sửa</Button>}
-            {canReset && s.hasAccount && <Button icon={<KeyOutlined />} onClick={() => onReset(s)}>Đặt lại mật khẩu</Button>}
+            {canReset && s.hasAccount && s.status === 'active' && <Button icon={<KeyOutlined />} onClick={() => onReset(s)}>Đặt lại mật khẩu</Button>}
             {canDeactivate && s.status === 'active' && (
               <Tooltip title={deactivateBlock}>
                 <Button danger icon={<StopOutlined />} disabled={!!deactivateBlock} onClick={() => onDeactivate(s)}>Vô hiệu hóa</Button>
               </Tooltip>
+            )}
+            {canDeactivate && s.status === 'inactive' && onActivate && (
+              <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => onActivate(s)}>Kích hoạt lại</Button>
             )}
           </Space>
           <Button onClick={onClose}>Đóng</Button>
@@ -106,7 +113,7 @@ export default function StudentDetailDrawer({
               <>
                 <Row label="Chỗ ở"><Text strong>{c.room?.buildingName} · {residenceTextOf(s.residence) ?? placeTextOf(c)}</Text></Row>
                 <Row label="Hợp đồng">
-                  <Link to={`/admin/contracts?search=${encodeURIComponent(c.contractCode)}`}>{c.contractCode}</Link> <StatusTag type="contract" value={c.status} />
+                  <Link to={`/admin/contracts?contractId=${encodeURIComponent(c.id)}`}>{c.contractCode}</Link> <StatusTag type="contract" value={c.status} />
                 </Row>
                 <Row label="Gói thuê · thời hạn">{CONTRACT_TERM[c.term]?.label} · {formatDate(c.startDate)} → {formatDate(c.endDate)}</Row>
               </>
