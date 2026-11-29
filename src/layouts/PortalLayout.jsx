@@ -1,6 +1,6 @@
 import { Layout, Dropdown, Avatar, Menu, Grid, Typography, Tooltip } from 'antd';
 import {
-  HomeOutlined, BankOutlined, DollarOutlined,
+  HomeOutlined, BankOutlined, DollarOutlined, ToolOutlined,
   UserOutlined, LogoutOutlined, LockOutlined, ProfileOutlined, DownOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
@@ -16,11 +16,12 @@ const { Header, Content, Footer } = Layout;
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
-/** Menu chuẩn cổng sinh viên — docs/08 mục 3.2. `short` dùng cho tab bar điện thoại, `needsResidence` mờ khi chưa có chỗ ở */
+/** Menu chuẩn cổng sinh viên — hỗ trợ cả Phiếu yêu cầu SV (Báo hỏng, chuyển phòng, trả phòng) */
 const TABS = [
   { key: '/portal/home',         icon: <HomeOutlined />,     label: 'Trang chủ',        short: 'Trang chủ' },
-  { key: '/portal/my-residence', icon: <BankOutlined />,     label: 'Chỗ ở & hợp đồng', short: 'Chỗ ở', needsResidence: true },
+  { key: '/portal/my-residence', icon: <BankOutlined />,     label: 'Chỗ ở & hợp đồng', short: 'Chỗ ở',   needsResidence: true },
   { key: '/portal/my-invoices',  icon: <DollarOutlined />,   label: 'Hóa đơn',          short: 'Hóa đơn' },
+  { key: '/portal/requests',     icon: <ToolOutlined />,     label: 'Phiếu yêu cầu',    short: 'Yêu cầu', needsResidence: true },
 ];
 const NO_RESIDENCE_HINT = 'Mở sau khi bạn có chỗ ở tại ký túc xá';
 
@@ -31,8 +32,6 @@ export default function PortalLayout() {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
 
-  // Sinh viên chưa có hợp đồng active: "Chỗ ở & hợp đồng" hiển thị mờ (docs/08 mục 3.2).
-  // Chưa tải xong hoặc lỗi thì không khóa gì — backend vẫn tự chặn.
   const { data: residence } = useApi(() => portalApi.getMyResidence(), [location.pathname === '/portal/home']);
   const locked = residence?.hasResidence === false;
   const roomText = residence?.contract?.room ? `Phòng ${roomLabelOf(residence.contract.room)}` : null;
@@ -138,7 +137,6 @@ export default function PortalLayout() {
 
       <Content style={{ padding: isMobile ? '16px 16px 84px' : '28px 24px 56px' }}>
         <div style={{ maxWidth: 1220, margin: '0 auto' }}>
-          {/* Một màn hỏng không kéo sập menu; key theo đường dẫn nên bấm sang màn khác là dựng lại từ đầu */}
           <ErrorBoundary key={location.pathname}><Outlet /></ErrorBoundary>
         </div>
       </Content>

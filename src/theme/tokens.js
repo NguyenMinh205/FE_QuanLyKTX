@@ -9,9 +9,13 @@
  */
 export const BRAND = '#1263D6';
 export const BRAND_HOVER = '#0E4FB0';
+export const BRAND_DEEP = '#0E4FB0';
 export const BRAND_SOFT = '#EFF6FF';
+export const BRAND_BORDER = '#BFDBFE';
 export const BRAND_GRADIENT = 'linear-gradient(135deg, #1263D6 0%, #0E4FB0 100%)';
 export const BRAND_SUBTLE = 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)';
+export const ACCENT = '#DE2737';
+export const INK = '#0F172A';
 export const TEXT_PRIMARY = '#0F172A';
 export const TEXT_SECONDARY = '#475569';
 export const TEXT_TERTIARY = '#64748B';
@@ -33,11 +37,11 @@ export const antdTheme = {
     colorSuccess: '#10B981',
     colorWarning: '#F59E0B',
     colorError: '#EF4444',
-    // Chữ trạng thái (Text type="success|warning|danger", lỗi form) — đậm lại cho đủ chuẩn AA
+    colorText: INK,
+    colorTextHeading: INK,
     colorSuccessText: SUCCESS_TEXT,
     colorWarningText: WARNING_TEXT,
     colorErrorText: DANGER_TEXT,
-    colorText: TEXT_PRIMARY,
     colorTextSecondary: TEXT_SECONDARY,
     colorTextTertiary: TEXT_TERTIARY,
     colorTextPlaceholder: TEXT_PLACEHOLDER,
@@ -47,7 +51,7 @@ export const antdTheme = {
     borderRadius: 10,
     borderRadiusSM: 6,
     borderRadiusLG: 14,
-    fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    fontFamily: "'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     motionEaseOutBack: 'cubic-bezier(0.16, 1, 0.3, 1)',
     motionEaseInBack: 'cubic-bezier(0.64, 0, 0.78, 0)',
     motionDurationMid: '0.2s',

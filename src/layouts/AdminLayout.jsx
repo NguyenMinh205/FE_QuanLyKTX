@@ -3,7 +3,7 @@ import { Layout, Menu, Dropdown, Avatar, Grid, Drawer, Button, Badge, ConfigProv
 import {
   DashboardOutlined, TeamOutlined, BankOutlined, FileTextOutlined,
   DollarOutlined, SettingOutlined, UserOutlined, LogoutOutlined,
-  MenuOutlined, LockOutlined, DownOutlined,
+  MenuOutlined, LockOutlined, DownOutlined, CalendarOutlined, ToolOutlined, NotificationOutlined,
 } from '@ant-design/icons';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -17,7 +17,7 @@ const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
-/** Nhãn menu kèm số đếm việc cần xử lý — cơ chế nhắc việc duy nhất của v1 (docs/08 mục 3.1) */
+/** Nhãn menu kèm số đếm việc cần xử lý */
 const withBadge = (label, count) => (count
   ? (
     <span style={{ display: 'inline-flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
@@ -26,7 +26,7 @@ const withBadge = (label, count) => (count
   )
   : label);
 
-/** Menu chuẩn — nguồn duy nhất, KHÔNG chép sidebar từ các frame thiết kế */
+/** Menu chuẩn — hỗ trợ đầy đủ các phân hệ mới của Backend v3.0 */
 const buildMenu = (role, counts = {}) => {
   const items = [
     { key: '/admin/dashboard', icon: <DashboardOutlined />, label: 'Dashboard' },
@@ -39,10 +39,18 @@ const buildMenu = (role, counts = {}) => {
       ],
     },
     {
-      key: 'residency', icon: <FileTextOutlined />, label: 'Lưu trú & hợp đồng',
+      key: 'residency', icon: <FileTextOutlined />, label: 'Tuyển sinh & Lưu trú',
       children: [
+        { key: '/admin/periods', icon: <CalendarOutlined />, label: 'Đợt đăng ký' },
         { key: '/admin/applications', label: withBadge('Duyệt đơn đăng ký', counts.applications) },
-        { key: '/admin/contracts', label: 'Hợp đồng' },
+        { key: '/admin/contracts', label: 'Hợp đồng & Hoàn cọc' },
+      ],
+    },
+    {
+      key: 'requests_group', icon: <ToolOutlined />, label: 'Hỗ trợ & Thông báo',
+      children: [
+        { key: '/admin/requests', label: 'Phiếu yêu cầu SV' },
+        { key: '/admin/notifications', label: 'Bảng tin KTX' },
       ],
     },
     {
@@ -50,7 +58,7 @@ const buildMenu = (role, counts = {}) => {
       children: [
         { key: '/admin/utility-readings', label: 'Chỉ số điện nước' },
         { key: '/admin/invoices', label: 'Hóa đơn' },
-        { key: '/admin/payments', label: 'Thanh toán' },
+        { key: '/admin/payments', label: 'Thu chi & Hoàn cọc' },
       ],
     },
   ];
@@ -245,7 +253,6 @@ export default function AdminLayout() {
         </Drawer>
 
         <Content style={{ padding: isMobile ? 16 : '24px 28px', background: 'var(--layout-bg)', minWidth: 0 }}>
-          {/* Một màn hỏng không kéo sập menu; key theo đường dẫn nên bấm sang màn khác là dựng lại từ đầu */}
           <ErrorBoundary key={location.pathname}><Outlet /></ErrorBoundary>
         </Content>
       </Layout>

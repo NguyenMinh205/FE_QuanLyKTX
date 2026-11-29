@@ -25,7 +25,7 @@ const Line = ({ label, children }) => (
 );
 
 /** Chi tiết một hóa đơn của sinh viên (SCR-64): số tiền, cách tính điện nước, mã VietQR khi chưa nộp, biên lai khi đã nộp */
-export default function MyInvoiceDetail({ invoice, loading }) {
+export default function MyInvoiceDetail({ invoice, loading, onPaid }) {
   if (loading && !invoice) return <Card><Skeleton active paragraph={{ rows: 8 }} /></Card>;
   if (!invoice) {
     return (
@@ -39,6 +39,7 @@ export default function MyInvoiceDetail({ invoice, loading }) {
   }
 
   const unpaid = invoice.status === 'unpaid';
+  const cancelled = invoice.status === 'cancelled';
   const room = invoice.scope === 'room';
   const daysLeft = daysUntil(invoice.dueDate);
   const pastDue = unpaid && daysLeft !== null && daysLeft < 0;
@@ -57,9 +58,9 @@ export default function MyInvoiceDetail({ invoice, loading }) {
       title={<Space size={8} wrap><Text strong style={{ fontSize: 16 }}>{invoice.invoiceCode}</Text><StatusTag type="invoice" value={invoice.status} /></Space>}
       extra={<Text type="secondary">{INVOICE_TYPE[invoice.type]?.label ?? invoice.type} · {INVOICE_SCOPE[invoice.scope]?.label}</Text>}
     >
-      <div style={{ background: unpaid ? '#FFF7E6' : '#F6FFED', borderRadius: 10, padding: '20px 16px', textAlign: 'center', marginBottom: 16 }}>
+      <div style={{ background: unpaid ? '#FFF7E6' : cancelled ? '#FAFAFA' : '#F6FFED', borderRadius: 10, padding: '20px 16px', textAlign: 'center', marginBottom: 16 }}>
         <Text type="secondary" style={{ textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5 }}>
-          {unpaid ? (room ? 'Cả phòng cần nộp' : 'Số tiền cần nộp') : 'Đã thanh toán'}
+          {unpaid ? (room ? 'Cả phòng cần nộp' : 'Số tiền cần nộp') : cancelled ? 'Hóa đơn đã hủy' : 'Đã thanh toán'}
         </Text>
         <Title level={2} style={{ margin: '4px 0 6px' }}>{formatCurrency(invoice.amount)}</Title>
         {unpaid ? (
@@ -67,6 +68,8 @@ export default function MyInvoiceDetail({ invoice, loading }) {
             <ClockCircleOutlined /> Hạn nộp: {formatDate(invoice.dueDate)}
             {daysLeft !== null && (pastDue ? ` (đã qua ${Math.abs(daysLeft)} ngày)` : daysLeft === 0 ? ' (hôm nay)' : ` (còn ${daysLeft} ngày)`)}
           </Text>
+        ) : cancelled ? (
+          <Text type="secondary">Hóa đơn không còn hiệu lực</Text>
         ) : (
           <Text type="success">
             <CheckCircleOutlined /> {formatDateTime(invoice.paidAt)}{payment ? ` · ${PAYMENT_METHOD[payment.method]?.label ?? payment.method}` : ''}
@@ -76,6 +79,12 @@ export default function MyInvoiceDetail({ invoice, loading }) {
       </div>
 
       <Line label="Nội dung">{invoice.description}</Line>
+      {invoice.type === 'initial_payment' && invoice.roomFeeAmount != null && (
+        <>
+          <Line label="· Tiền phòng cả kỳ"><span className="mono">{formatCurrency(invoice.roomFeeAmount)}</span></Line>
+          <Line label="· Tiền cọc tài sản (hoàn lại khi trả phòng)"><span className="mono">{formatCurrency(invoice.depositAmount || 0)}</span></Line>
+        </>
+      )}
       {invoice.room && <Line label="Phòng">{invoice.room.buildingName} · {roomTextOf(invoice.room)}</Line>}
       <Line label="Ngày tạo">{formatDate(invoice.createdAt)}</Line>
 
@@ -101,7 +110,7 @@ export default function MyInvoiceDetail({ invoice, loading }) {
               description="Thống nhất với bạn cùng phòng để chỉ một người chuyển khoản, tránh nộp hai lần."
             />
           )}
-          <VietQrPanel invoice={invoice} />
+          <VietQrPanel invoice={invoice} onPaid={onPaid} />
           <div style={{ textAlign: 'center', marginTop: 8 }}>
             <Text type="secondary" style={{ fontSize: 13 }}>Hoặc nộp tiền mặt tại văn phòng ban quản lý ký túc xá</Text>
           </div>

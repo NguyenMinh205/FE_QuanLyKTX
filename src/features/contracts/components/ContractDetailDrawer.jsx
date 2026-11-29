@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Drawer, Button, Tag, Typography, Skeleton, Alert, Timeline, Table, Space, App,
+  Drawer, Button, Tag, Typography, Skeleton, Alert, Timeline, Table, Space, Modal, Form, Input, App,
 } from 'antd';
 import {
-  IdcardOutlined, HomeOutlined, HistoryOutlined, FileTextOutlined, CloseCircleOutlined, CheckCircleOutlined,
+  IdcardOutlined, HomeOutlined, HistoryOutlined, FileTextOutlined, CloseCircleOutlined,
+  CheckCircleOutlined, QrcodeOutlined, StopOutlined, PrinterOutlined,
 } from '@ant-design/icons';
 import { useApi } from '../../../hooks/useApi';
 import { contractApi } from '../api/contract.api';
@@ -13,6 +14,8 @@ import { formatCurrency, formatDate, formatDateTime, formatPhone } from '../../.
 import { CONTRACT_TERM, INVOICE_TYPE, INVOICE_STATUS } from '../../../constants/statuses';
 import StatusTag from '../../../components/StatusTag';
 import TerminateContractModal from './TerminateContractModal';
+import RefundDepositModal from './RefundDepositModal';
+import ContractPrintModal from './ContractPrintModal';
 import { EXPIRING_DAYS, daysLeftOf, depositStateOf, placeTextOf } from '../utils/contractView';
 
 const { Text } = Typography;
@@ -43,11 +46,19 @@ function Row({ label, children }) {
   );
 }
 
-/** Drawer chi tiết hợp đồng — SCR-32: thanh lý (FR-34) và xác nhận hoàn cọc (FR-35) */
-export default function ContractDetailDrawer({ contractId, open, canTerminate, canRefund, onClose, onChanged }) {
-  const { modal, message } = App.useApp();
+/** Drawer chi tiết hợp đồng v3.0: Check-in QR, Hủy chờ đóng phí, Thanh lý & Quyết toán hoàn cọc có khấu trừ */
+export default function ContractDetailDrawer({
+  contractId, open, canTerminate, canRefund, canCheckin, canCancel, onClose, onChanged,
+}) {
+  const { message } = App.useApp();
   const [version, setVersion] = useState(0);
   const [terminateOpen, setTerminateOpen] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(false);
+  const [cancelForm] = Form.useForm();
 
   const { data: c, error } = useApi(
     () => (contractId ? contractApi.getById(contractId) : Promise.resolve({ data: { data: null } })),
@@ -57,30 +68,49 @@ export default function ContractDetailDrawer({ contractId, open, canTerminate, c
   const reload = () => { setVersion((v) => v + 1); onChanged(); };
   const ready = c && c.id === contractId;
   const daysLeft = ready && c.endDate ? daysLeftOf(c.endDate) : null;
-  const expiring = ready && c.status === 'active' && daysLeft >= 0 && daysLeft <= EXPIRING_DAYS;
+  const expiring = ready && c.status === 'active' && daysLeft !== null && daysLeft >= 0 && daysLeft <= EXPIRING_DAYS;
   const deposit = ready ? depositStateOf(c) : null;
   const canConfirmRefund = ready && canRefund && c.status === 'terminated' && !c.isDepositRefunded;
 
-  // BR-08: một chiều, mỗi hợp đồng một lần, hoàn đủ số cọc — không nhập số tiền
-  const confirmRefund = () => modal.confirm({
-    title: `Xác nhận đã hoàn cọc cho ${c.student.fullName}?`,
-    icon: <CheckCircleOutlined style={{ color: '#52C41A' }} />,
-    content: `Đã trả ${formatCurrency(c.depositAmount)} tiền cọc tại văn phòng. Thao tác này không hoàn tác được.`,
-    okText: 'Đã hoàn cọc',
-    cancelText: 'Hủy',
-    onOk: async () => {
-      try {
-        const res = await contractApi.refundDeposit(c.id);
-        message.success(res.data.message);
-      } catch (err) {
-        message.warning(getErrorMessage(err));
-      }
+  const handleCheckin = async () => {
+    if (!c?.checkinCode) return;
+    setCheckingIn(true);
+    try {
+      const res = await contractApi.checkinQr({ checkinCode: c.checkinCode });
+      message.success(res.data.message);
       reload();
-    },
-  });
+    } catch (err) {
+      message.error(getErrorMessage(err));
+    } finally {
+      setCheckingIn(false);
+    }
+  };
+
+  const handleCancelPendingPayment = async (values) => {
+    setCancelling(true);
+    try {
+      const res = await contractApi.cancel(c.id, { reason: values.reason?.trim() || '' });
+      message.success(res.data.message);
+      setCancelOpen(false);
+      cancelForm.resetFields();
+      reload();
+    } catch (err) {
+      message.error(getErrorMessage(err));
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   const invoiceColumns = [
-    { title: 'Hóa đơn', key: 'code', render: (_, i) => <><Link to={`/admin/invoices/${i.id}`}>{i.invoiceCode}</Link><div><Text type="secondary" style={{ fontSize: 12 }}>{INVOICE_TYPE[i.type]?.label ?? i.type}</Text></div></> },
+    {
+      title: 'Hóa đơn', key: 'code',
+      render: (_, i) => (
+        <>
+          <Link to={`/admin/invoices/${i.id}`}>{i.invoiceCode}</Link>
+          <div><Text type="secondary" style={{ fontSize: 12 }}>{INVOICE_TYPE[i.type]?.label ?? i.type}</Text></div>
+        </>
+      ),
+    },
     { title: 'Số tiền', dataIndex: 'amount', align: 'right', render: (v) => formatCurrency(v) },
     { title: 'Trạng thái', dataIndex: 'status', render: (s) => <Tag color={INVOICE_STATUS[s]?.color} style={{ margin: 0 }}>{INVOICE_STATUS[s]?.label ?? s}</Tag> },
   ];
@@ -89,7 +119,7 @@ export default function ContractDetailDrawer({ contractId, open, canTerminate, c
     <Drawer
       open={open}
       onClose={onClose}
-      size={560}
+      size={580}
       destroyOnHidden
       title={ready ? (
         <Space size={8} wrap>
@@ -101,14 +131,27 @@ export default function ContractDetailDrawer({ contractId, open, canTerminate, c
       footer={ready && (
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
           <Space wrap>
+            {canCancel && c.status === 'pending_payment' && (
+              <Button danger icon={<StopOutlined />} onClick={() => setCancelOpen(true)}>Hủy giữ chỗ</Button>
+            )}
+            {canCheckin && c.status === 'active' && !c.checkedInAt && c.checkinCode && (
+              <Button type="primary" icon={<QrcodeOutlined />} loading={checkingIn} onClick={handleCheckin}>Xác nhận Check-in</Button>
+            )}
             {canTerminate && ['active', 'expired'].includes(c.status) && (
               <Button danger icon={<CloseCircleOutlined />} onClick={() => setTerminateOpen(true)}>Thanh lý hợp đồng</Button>
             )}
             {canConfirmRefund && (
-              <Button type="primary" icon={<CheckCircleOutlined />} onClick={confirmRefund}>Xác nhận đã hoàn cọc</Button>
+              <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => setRefundOpen(true)}>
+                Quyết toán hoàn cọc
+              </Button>
             )}
           </Space>
-          <Button onClick={onClose}>Đóng</Button>
+          <Space>
+            {c.status !== 'cancelled' && (
+              <Button icon={<PrinterOutlined />} onClick={() => setPrintOpen(true)}>In HĐ A4</Button>
+            )}
+            <Button onClick={onClose}>Đóng</Button>
+          </Space>
         </div>
       )}
     >
@@ -117,62 +160,114 @@ export default function ContractDetailDrawer({ contractId, open, canTerminate, c
 
       {!error && ready && (
         <>
+          {c.status === 'pending_payment' && (
+            <Alert
+              type={c.isPaymentOverdue ? 'error' : 'info'}
+              showIcon style={{ marginBottom: 16 }}
+              title={c.isPaymentOverdue ? `Đã quá hạn đóng phí (${formatDate(c.paymentDeadline)})` : `Đang giữ chỗ — Chờ đóng phí trước ${formatDate(c.paymentDeadline)}`}
+              description="Khi thanh toán xong hóa đơn đầu kỳ (VietQR hoặc tiền mặt), hợp đồng tự động kích hoạt và sinh mã QR Check-in. Nếu sinh viên bỏ cọc, bấm Hủy giữ chỗ để nhả chỗ phòng."
+            />
+          )}
           {c.status === 'expired' && (
             <Alert
-              type="warning" showIcon style={{ marginBottom: 20 }}
-              title={`Hợp đồng đã hết hạn ${-daysLeft} ngày, sinh viên vẫn giữ giường`}
-              description="Khi sinh viên đến trả phòng, thu hết hóa đơn còn nợ rồi thanh lý để trả giường. Không có gia hạn: muốn ở kỳ sau, sinh viên nộp đơn mới sau khi thanh lý."
+              type="warning" showIcon style={{ marginBottom: 16 }}
+              title={`Hợp đồng đã hết hạn ${-daysLeft} ngày, sinh viên vẫn đang giữ chỗ trong phòng`}
+              description="Thu hết hóa đơn còn nợ (cả cá nhân & điện nước phòng) rồi bấm Thanh lý để giải phóng chỗ."
             />
           )}
           {expiring && (
             <Alert
-              type="warning" showIcon style={{ marginBottom: 20 }}
+              type="warning" showIcon style={{ marginBottom: 16 }}
               title={daysLeft === 0 ? 'Hợp đồng hết hạn hôm nay' : `Hợp đồng còn ${daysLeft} ngày`}
-              description="Không có gia hạn: muốn ở kỳ sau, sinh viên nộp đơn mới sau khi thanh lý hợp đồng này."
+              description="Sinh viên có thể đăng ký đợt tiếp theo ngay trên Cổng Sinh viên."
             />
           )}
-          {canConfirmRefund && (
+          {['active', 'expired'].includes(c.status) && c.openCheckoutRequest && (
             <Alert
-              type="info" showIcon style={{ marginBottom: 20 }}
-              title={`Chưa hoàn cọc ${formatCurrency(c.depositAmount)}`}
-              description="Trả tiền cọc cho sinh viên tại văn phòng, rồi bấm Xác nhận đã hoàn cọc."
+              type="info"
+              showIcon
+              style={{ marginBottom: 16 }}
+              title={`Sinh viên đã gửi phiếu trả phòng ${c.openCheckoutRequest.requestCode}`}
+              description={`Nội dung: "${c.openCheckoutRequest.title}". Khi bấm Thanh lý hợp đồng, hệ thống sẽ kiểm tra sạch nợ, nhả chỗ và tự động đóng phiếu yêu cầu này sang Hoàn tất.`}
+            />
+          )}
+          {['active', 'expired'].includes(c.status) && c.roomUtilityDebt > 0 && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 16 }}
+              title={`Phòng đang còn ${c.roomUnpaidInvoices?.length || 1} hóa đơn điện nước chưa thanh toán (${formatCurrency(c.roomUtilityDebt)})`}
+              description={(
+                <div style={{ display: 'grid', gap: 4, marginTop: 4 }}>
+                  {(c.roomUnpaidInvoices || []).map((inv) => (
+                    <div key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                      <Link to={`/admin/invoices/${inv.id}`} className="mono">{inv.invoiceCode}</Link>
+                      <Text strong className="mono">{formatCurrency(inv.amount)}</Text>
+                    </div>
+                  ))}
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    Phải thanh toán sạch hóa đơn điện nước phòng mới có thể thanh lý hợp đồng.
+                  </Text>
+                </div>
+              )}
             />
           )}
 
           <Section icon={<IdcardOutlined style={{ color: 'var(--brand)' }} />} title="Sinh viên">
             <div style={{ background: '#FAFAFA', borderRadius: 8, padding: '4px 12px' }}>
-              <Row label="Họ và tên"><Text strong>{c.student.fullName}</Text></Row>
-              <Row label="Mã sinh viên">{c.student.studentCode}</Row>
-              <Row label="Lớp">{c.student.className || '—'}</Row>
-              <Row label="Số điện thoại">{formatPhone(c.student.phone)}</Row>
-              <Row label="Email">{c.student.email || '—'}</Row>
+              <Row label="Họ và tên"><Text strong>{c.student?.fullName}</Text></Row>
+              <Row label="Mã sinh viên">{c.student?.studentCode}</Row>
+              <Row label="Khoa / Lớp">{[c.student?.faculty, c.student?.className].filter(Boolean).join(' · ') || '—'}</Row>
+              <Row label="Số điện thoại">{formatPhone(c.student?.phone)}</Row>
+              <Row label="Email">{c.student?.email || '—'}</Row>
             </div>
           </Section>
 
-          <Section icon={<HomeOutlined style={{ color: 'var(--brand)' }} />} title="Chỗ ở và hợp đồng">
-            <Row label="Chỗ ở"><Text strong>{c.room?.buildingName} · {placeTextOf(c)}</Text></Row>
+          <Section icon={<HomeOutlined style={{ color: 'var(--brand)' }} />} title="Phòng ở & Hợp đồng">
+            <Row label="Cơ sở">{c.campusName || c.campus?.toUpperCase() || '—'}</Row>
+            <Row label="Phòng"><Text strong>{c.room?.buildingName} · {placeTextOf(c)}</Text></Row>
             <Row label="Gói thuê">{CONTRACT_TERM[c.term]?.label} ({CONTRACT_TERM[c.term]?.hint})</Row>
-            <Row label="Thời hạn">
-              <div>{formatDate(c.startDate)} → {formatDate(c.endDate)}</div>
-              {c.status === 'active' && daysLeft >= 0 && (
-                <Text type={expiring ? 'warning' : 'secondary'} style={{ fontSize: 12 }}>còn {daysLeft} ngày</Text>
-              )}
-            </Row>
-            <Row label="Đơn giá chốt">
-              <div>{formatCurrency(c.pricePerMonth)}/tháng</div>
-              <Text type="secondary" style={{ fontSize: 12 }}>chốt lúc duyệt đơn, không đổi khi phòng đổi giá</Text>
-            </Row>
+            {c.startDate && (
+              <Row label="Thời hạn">
+                <div>{formatDate(c.startDate)} → {formatDate(c.endDate)}</div>
+              </Row>
+            )}
+            {c.checkinCode && (
+              <Row label="Mã QR Check-in">
+                <Tag icon={<QrcodeOutlined />} color="blue" style={{ margin: 0 }}>{c.checkinCode}</Tag>
+                {c.checkedInAt ? (
+                  <div><Text type="success" style={{ fontSize: 12 }}>Đã nhận phòng {formatDateTime(c.checkedInAt)}{c.checkedInByName ? ` · ${c.checkedInByName}` : ''}</Text></div>
+                ) : (
+                  <div><Text type="warning" style={{ fontSize: 12 }}>Chưa bàn giao nhận phòng</Text></div>
+                )}
+              </Row>
+            )}
+            <Row label="Đơn giá chốt">{formatCurrency(c.pricePerMonth)}/tháng</Row>
             <Row label="Tiền phòng cả kỳ">{formatCurrency(c.totalRoomFee)}</Row>
             <Row label="Tiền cọc">
               {formatCurrency(c.depositAmount)} <Tag color={deposit.color} style={{ margin: '0 0 0 6px' }}>{deposit.text}</Tag>
               {c.isDepositRefunded && (
-                <div><Text type="secondary" style={{ fontSize: 12 }}>{formatDateTime(c.depositRefundedAt)}{c.depositRefundedByName ? ` · ${c.depositRefundedByName}` : ''}</Text></div>
+                <div style={{ fontSize: 12 }}>
+                  <Text type="secondary">
+                    Hoàn thực tế: <b>{formatCurrency(c.depositRefundAmount)}</b>
+                    {c.depositDeductionAmount > 0 && ` (khấu trừ ${formatCurrency(c.depositDeductionAmount)}: ${c.depositRefundReason || 'hư hại tài sản'})`}
+                  </Text>
+                  <div><Text type="secondary">{formatDateTime(c.depositRefundedAt)}{c.depositRefundedByName ? ` · ${c.depositRefundedByName}` : ''}</Text></div>
+                </div>
               )}
             </Row>
-            <Row label="Công nợ hiện tại">
-              <Text strong type={c.totalDebt > 0 ? 'danger' : 'success'}>{formatCurrency(c.totalDebt)}</Text>
+            <Row label="Công nợ cá nhân">
+              <Text strong className="mono" type={c.totalDebt > 0 ? 'danger' : 'success'}>{formatCurrency(c.totalDebt)}</Text>
             </Row>
+            {['active', 'expired'].includes(c.status) && (
+              <Row label="Công nợ điện nước phòng">
+                <Text strong className="mono" type={c.roomUtilityDebt > 0 ? 'danger' : 'success'}>
+                  {formatCurrency(c.roomUtilityDebt || 0)}
+                </Text>
+              </Row>
+            )}
             {c.status === 'terminated' && <Row label="Thanh lý ngày">{formatDate(c.terminatedAt)}</Row>}
+            {c.status === 'cancelled' && c.cancelReason && <Row label="Lý do hủy">{c.cancelReason}</Row>}
           </Section>
 
           <Section icon={<FileTextOutlined style={{ color: 'var(--brand)' }} />} title={`Hóa đơn của hợp đồng (${c.invoices?.length ?? 0})`}>
@@ -182,10 +277,11 @@ export default function ContractDetailDrawer({ contractId, open, canTerminate, c
             />
           </Section>
 
-          <Section icon={<HistoryOutlined style={{ color: 'var(--brand)' }} />} title="Lịch sử">
+          <Section icon={<HistoryOutlined style={{ color: 'var(--brand)' }} />} title="Dòng thời gian">
             <Timeline
-              items={(c.history || []).map((h) => ({
-                color: h.type === 'terminated' ? 'red' : h.type === 'deposit_refunded' ? 'green' : 'blue',
+              items={(c.history || []).map((h, idx) => ({
+                key: idx,
+                color: h.type === 'terminated' || h.type === 'cancelled' ? 'red' : h.type === 'deposit_refunded' || h.type === 'checked_in' ? 'green' : 'blue',
                 content: (
                   <div>
                     <Text strong>{h.title}</Text> <Text type="secondary" style={{ fontSize: 12 }}>{h.at?.length > 10 ? formatDateTime(h.at) : formatDate(h.at)}</Text>
@@ -204,6 +300,44 @@ export default function ContractDetailDrawer({ contractId, open, canTerminate, c
         onCancel={() => setTerminateOpen(false)}
         onTerminated={() => { setTerminateOpen(false); reload(); }}
       />
+
+      <RefundDepositModal
+        contract={ready ? c : null}
+        open={refundOpen}
+        onCancel={() => setRefundOpen(false)}
+        onRefunded={() => { setRefundOpen(false); reload(); }}
+      />
+
+      <ContractPrintModal
+        contract={ready ? c : null}
+        student={ready ? c.student : null}
+        open={printOpen}
+        onCancel={() => setPrintOpen(false)}
+      />
+
+      {/* Modal Hủy giữ chỗ pending_payment */}
+      <Modal
+        open={cancelOpen}
+        title={`Hủy giữ chỗ hợp đồng ${c?.contractCode || ''}?`}
+        okText="Xác nhận hủy"
+        okButtonProps={{ danger: true }}
+        cancelText="Đóng"
+        confirmLoading={cancelling}
+        onOk={() => cancelForm.submit()}
+        onCancel={() => setCancelOpen(false)}
+        destroyOnHidden
+      >
+        <Form form={cancelForm} layout="vertical" onFinish={handleCancelPendingPayment} style={{ marginTop: 12 }}>
+          <Alert
+            type="warning" showIcon style={{ marginBottom: 12 }}
+            title="Giải phóng 1 chỗ phòng ngay lập tức"
+            description="Các hóa đơn đầu kỳ chưa thanh toán của hợp đồng này sẽ chuyển sang Đã hủy."
+          />
+          <Form.Item name="reason" label="Lý do hủy giữ chỗ">
+            <Input.TextArea rows={2} maxLength={200} placeholder="VD: Quá hạn đóng phí giữ chỗ / SV xin rút" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </Drawer>
   );
 }

@@ -1,140 +1,90 @@
-# Hệ thống quản lý ký túc xá — Frontend
+# Hệ thống Quản lý Ký túc xá Đại học Công nghiệp Hà Nội (HaUI - DMS) — Frontend
 
-Giao diện người dùng của đồ án **Hệ thống quản lý ký túc xá HaUI** (bản tinh gọn v2), viết bằng React + Vite.
-Tổng quan toàn bộ phần frontend: [`docs/17-TONG-QUAN-FRONTEND.md`](docs/17-TONG-QUAN-FRONTEND.md).
-
-- **Backend:** repo riêng `BE_QuanLyKTX` (Node.js + Express + MongoDB)
-- **Tài liệu:** [`docs/`](docs/README.md) — dùng chung cho **cả hai repo**, không sao chép sang repo backend
+Ứng dụng web Frontend (**React 19 + Vite 8 + Ant Design 6 + Recharts + ExcelJS**) cho hệ thống **HaUI - DMS — Ký túc xá Cơ sở 1 (Cầu Diễn · Nhà A14 & A15)** năm học **2026–2027**, tích hợp trực tiếp với Backend [BE_QLKTX](../BE_QLKTX) trên nhánh `develop`.
 
 ---
 
-## 1. Chạy dự án trên máy mình
+## 1. Cài đặt & Khởi chạy
 
-Cần **Node.js 20.19 trở lên** (hoặc 22.12 trở lên) — yêu cầu của Vite 8.
+Yêu cầu **Node.js `>= 20.19`** (hoặc `>= 22.12`) và Backend `BE_QLKTX` đang lắng nghe tại `http://localhost:5000`.
 
 ```bash
-git clone <đường-dẫn-repo>
-cd FE_QuanLyKTX
+git checkout develop
 npm install
-cp .env.example .env      # Windows: copy .env.example .env
+copy .env.example .env    # macOS/Linux: cp .env.example .env
 npm run dev
 ```
 
-Mở http://localhost:5173
+Mở trình duyệt tại `http://localhost:5173`.
 
-> ✅ **Chạy được ngay, không cần backend.** Dự án có sẵn lớp dữ liệu giả (`src/mocks/`). Khi backend xong, đặt
-> `VITE_USE_MOCK=false` trong `.env` là chuyển sang gọi API thật, không phải sửa code màn hình.
-
-Ở màn Đăng nhập, bấm "Tài khoản thử" rồi bấm một tài khoản là tự điền.
-
----
-
-## 2. Lệnh hay dùng
-
-| Lệnh | Việc |
-|------|------|
-| `npm run dev` | Chạy máy chủ phát triển, sửa code là trang tự cập nhật |
-| `npm run lint` | Kiểm tra lỗi code — **phải sạch trước khi tạo pull request** |
-| `npm run build` | Đóng gói bản chạy thật — **phải chạy được trước khi tạo pull request** |
-| `npm run preview` | Xem thử bản đã đóng gói |
-
----
-
-## 3. Cấu trúc thư mục
-
+### Cấu hình biến môi trường (`.env`)
+Xem [.env.example](.env.example):
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
 ```
+Frontend kết nối trực tiếp Backend thật qua `axiosClient` (không dùng chế độ mock).
+
+---
+
+## 2. Lệnh NPM Scripts
+
+| Lệnh | Mục đích |
+|---|---|
+| `npm run dev` | Khởi chạy Vite dev server (`http://localhost:5173`) |
+| `npm run lint` | Kiểm tra ESLint toàn bộ dự án (`0 errors / 0 warnings` trước khi commit) |
+| `npm run build` | Đóng gói bản production (`vite build`) |
+| `npm run preview` | Xem trước bản build production |
+
+---
+
+## 3. Phân luồng Cổng & 4 Vai trò (RBAC)
+
+Hệ thống tách riêng **2 cổng đăng nhập** (`/login` cho Sinh viên và `/admin/login` cho Cán bộ/Quản trị):
+
+| Vai trò | Trang mặc định | Chức năng chính trên giao diện |
+|---|---|---|
+| **Khách (Công khai)** | `/` | Xem thông tin & bảng giá KTX Cơ sở 1 (2026–2027), Bảng tin phân màu ưu tiên, nộp đơn đăng ký tự động xếp phòng `/apply` (khóa loại phòng hết chỗ, 2 gói 6T/12T), tra cứu & tự hủy giữ chỗ `/apply/status` |
+| **Sinh viên (`student`)** | `/portal/home` | Trang chủ chỗ ở & Việc cần làm, Chuông thông báo ưu tiên (khẩn/quan trọng tự ghim), Chỗ ở & **QR Check-in** & **In Hợp đồng A4**, Hóa đơn gộp đầu kỳ + điện nước + **VietQR Sandbox**, Lịch sử nộp tiền/hoàn cọc (kèm in chứng từ), Gửi phiếu Báo hỏng / Chuyển phòng cùng hạng (2A) / Trả phòng, Gia hạn nội bộ |
+| **Cán bộ quản sinh (`staff`)** | `/admin/dashboard` | Dashboard tác vụ nhanh, Hợp đồng & Quét QR Check-in & Hủy quá hạn & Thanh lý tự đóng phiếu trả phòng, **Hoàn cọc trực tiếp kèm danh mục khấu trừ tài sản**, Hồ sơ SV & Import Excel, Sơ đồ tầng phòng `A14`/`A15`, Xử lý phiếu báo hỏng & hẹn trả phòng, Bảng tin KTX, Ghi chỉ số điện nước theo SV đã Check-in (3A) & Xuất/Nhập Excel, Hóa đơn & Thu tiền/Webhook VietQR & **Xuất Excel công nợ**, Thu chi & **Xuất sổ thu chi Excel** |
+| **Trưởng ban KTX (`manager`)** | `/admin/dashboard` | Toàn bộ quyền vận hành của `staff` + cấu hình Đợt đăng ký, thêm/sửa Tòa nhà & Phòng, **phê duyệt chuyển phòng nguyên tử (2A)** và **độc quyền xem Biểu đồ Doanh thu thực thu (đã tách tiền cọc)** |
+| **Quản trị hệ thống (`admin`)** | `/admin/users` | Chỉ quản trị tài khoản người dùng (`admin`, `manager`, `staff`, `student`), khóa/mở khóa và cấp lại mật khẩu tạm |
+
+---
+
+## 4. Điểm nổi bật về Số hóa & Trải nghiệm (UX)
+
+- **01 Hóa đơn đầu kỳ gộp (`initial_payment`):** Bóc tách rõ *Tiền phòng cả kỳ* và *Tiền cọc tài sản* trên cả trang quản trị lẫn Cổng SV — quét 1 mã VietQR là tự động kích hoạt hợp đồng và sinh mã QR Check-in.
+- **Số hóa chứng từ A4 (`@media print`):** In / lưu PDF trực tiếp từ trình duyệt cho **Hợp đồng nội trú (`HD-...`)**, **Phiếu thu (`PAY-...`)** và **Phiếu chi hoàn cọc (`REF-...`)** có đầy đủ khối chữ ký hai bên.
+- **Danh mục kiểm kê khấu trừ tài sản chuẩn:** Tích nhanh lỗi hư hại theo hạng phòng (có thêm mục điều hòa/đệm cho phòng CLC) trong modal hoàn cọc để tự tính tổng khấu trừ và ghép lý do.
+- **Xuất / Nhập Excel bằng `exceljs` (lazy-loaded):** Nhập danh sách sinh viên, Xuất/Nhập bảng ghi chỉ số điện nước, Xuất Bảng kê công nợ hóa đơn và Xuất Sổ thu chi & hoàn cọc.
+- **Bố cục quản trị linh hoạt:** Thanh sidebar hỗ trợ **thu gọn thành chỉ hiện icon (`68px`)** lưu trạng thái theo trình duyệt, giữ chấm thông báo hàng đợi và tooltip tên mục khi rê chuột.
+
+---
+
+## 5. Cấu trúc Thư mục `src/`
+
+```text
 src/
-├── components/      Thành phần dùng chung: DataTable, StatusTag, MoneyText, ErrorBoundary...
-├── constants/       Hằng số: vai trò, các trạng thái kèm nhãn tiếng Việt và màu
-├── context/         AuthContext + AuthProvider (thông tin người đăng nhập)
-├── features/        ⭐ Mỗi nghiệp vụ một thư mục — chỗ làm việc chính
-│   └── students/
-│       ├── api/         Gọi API của riêng module này
-│       ├── components/  Form, modal riêng của module
-│       └── pages/       Màn hình
-├── hooks/           useApi — gọi API và quản 3 trạng thái tải/lỗi/dữ liệu
-├── layouts/         Khung trang: AdminLayout (quản trị), PortalLayout (sinh viên)
-├── lib/             axiosClient, authApi, authStorage, env
-├── mocks/           Dữ liệu giả — mockDb (dữ liệu) + mockApi (các endpoint, ném đúng mã lỗi)
-├── routes/          AppRoutes, RoleRoute (chặn theo vai trò, buộc đổi mật khẩu)
-├── theme/           tokens.js — một nguồn màu cho theme antd và biến CSS
-└── utils/           formatter (tiền, ngày), permission (ẩn/hiện nút), excel (tải exceljs khi cần)
+├── components/      Thành phần dùng chung (BrandLogo, PageHeader, DataTable, StatCard, StatusTag, MoneyText, EmptyState, ErrorBoundary)
+├── constants/       roles.js (4 vai trò), statuses.js (enum CS1 & bảng giá 2026–2027), app.js
+├── context/         AuthContext.js, AuthProvider.jsx
+├── features/        13 phân hệ tổ chức theo tính năng (Vertical Slice):
+│   ├── apply/           Trang chủ KTX CS1, Đăng ký tự động xếp phòng, Tra cứu & Tự hủy giữ chỗ
+│   ├── auth/            Đăng nhập tách cổng (SV / Cán bộ), Đổi mật khẩu, 403, 404
+│   ├── contracts/       Hợp đồng, QR Check-in, Thanh lý, Hoàn cọc có checklist khấu trừ, In Hợp đồng A4
+│   ├── dashboard/       Thống kê lấp đầy A14/A15 & Doanh thu thực thu (chỉ Manager)
+│   ├── fees/            Bảng lưới chỉ số điện nước (3A + Excel), Hóa đơn, Thu tiền/VietQR & Xuất Excel kế toán
+│   ├── notifications/   Quản lý Bảng tin KTX ưu tiên 3 mức
+│   ├── payments/        Sổ Phiếu thu & Phiếu chi hoàn cọc, Chứng từ in A4 & Xuất Excel
+│   ├── periods/         Quản lý Đợt đăng ký (Manager CRUD, Staff xem)
+│   ├── portal/          Cổng sinh viên (Trang chủ, Chỗ ở & HĐ A4, Hóa đơn & VietQR, Yêu cầu, Chuông TB, Hồ sơ)
+│   ├── requests/        Xử lý Phiếu yêu cầu SV (Báo hỏng / Chuyển phòng 2A / Liên kết 1 chạm Thanh lý)
+│   ├── rooms/           Tòa nhà A14, A15 & Sơ đồ phòng trực quan theo tầng
+│   ├── students/        Hồ sơ sinh viên, tìm kiếm, Import Excel, đặt lại mật khẩu
+│   └── users/           Quản trị tài khoản hệ thống (chỉ Admin)
+├── hooks/           useApi.js
+├── layouts/         AdminLayout.jsx (sidebar thu gọn icon), PortalLayout.jsx
+├── lib/             axiosClient.js, authApi.js, authStorage.js, env.js
+├── routes/          AppRoutes.jsx, RoleRoute.jsx, paths.js
+└── utils/           formatter.js, permission.js, excel.js
 ```
-
----
-
-## 4. Bắt đầu code một màn hình
-
-1. Đọc [`docs/17` mục 3 và 7](docs/17-TONG-QUAN-FRONTEND.md): cấu trúc thư mục và các cơ chế dùng chung.
-2. Endpoint và mã lỗi lấy từ [`docs/API.md`](docs/API.md); thêm endpoint thì viết vào `API.md` trước, rồi thêm hàm giả vào `src/mocks/mockApi.js`.
-3. Mẫu để sao chép: [`src/features/students/`](src/features/students/) — danh sách, tìm kiếm, phân trang, thêm, sửa, drawer chi tiết, phân quyền.
-
-Ba thứ đã dựng sẵn, **dùng lại, đừng viết lại**:
-
-| Thứ | Dùng khi nào |
-|-----|--------------|
-| `useApi` | Mọi lần gọi API để **lấy** dữ liệu. Trả về `{ data, meta, loading, error, refetch }` |
-| `DataTable` | Mọi màn hình danh sách. Đã gom sẵn ô tìm kiếm, phân trang, trạng thái tải/lỗi/rỗng |
-| `ErrorBoundary` | Đã bọc sẵn ở `main.jsx` — không cần đụng vào |
-
-Gọi API để **ghi** (thêm/sửa/xóa) thì không dùng `useApi` — `await` thẳng trong hàm xử lý sự kiện rồi gọi `refetch()`.
-
----
-
-## 5. Quy ước làm việc
-
-| Việc | Quy ước |
-|------|---------|
-| Nhánh | `feature/<ten-tieng-anh>` — ví dụ `feature/invoice-management` |
-| Commit | Tiếng Anh, có tiền tố: `feat:` `fix:` `refactor:` `chore:` `docs:` |
-| Phạm vi sửa | Chỉ sửa trong thư mục `features/` mình phụ trách |
-| File dùng chung | `components/` `hooks/` `utils/` `layouts/` `mocks/` — **báo nhóm trước khi sửa** |
-| Gộp nhánh | Tạo pull request, người kia review rồi mới gộp vào `main` |
-| Trước khi tạo PR | `npm run lint` sạch **và** `npm run build` chạy được |
-
----
-
-## 6. Thư viện đang dùng
-
-| Thư viện | Phiên bản | Việc |
-|----------|-----------|------|
-| React | 19.2 | Thư viện giao diện |
-| Vite | 8.3 | Công cụ dựng và máy chủ phát triển |
-| Ant Design | **6.6** | Bộ giao diện — ⚠️ **v6, không phải v5** |
-| react-router-dom | 7.18 | Điều hướng trang |
-| axios | 1.20 | Gọi HTTP |
-| dayjs | 1.11 | Xử lý ngày tháng |
-| recharts | 3.10 | Biểu đồ ở Dashboard |
-| exceljs | 4.4 | Nhập sinh viên, xuất/nhập chỉ số điện nước — tải động qua `utils/excel.js`, chỉ khi bấm nút |
-
-Hai khác biệt của antd 6 hay làm sai:
-
-```jsx
-<Modal destroyOnHidden />              // KHÔNG phải destroyOnClose (đã bỏ ở v6)
-const { message } = App.useApp();      // KHÔNG import { message } from 'antd'
-```
-
----
-
-## 7. Biến môi trường
-
-Chép `.env.example` thành `.env`. **Không bao giờ commit file `.env`.**
-
-| Biến | Mặc định | Ý nghĩa |
-|------|----------|---------|
-| `VITE_USE_MOCK` | `true` | `true` dùng dữ liệu giả · `false` gọi backend thật |
-| `VITE_API_BASE_URL` | `http://localhost:5000/api` | Địa chỉ gốc của backend |
-
-Lúc chạy `npm run dev`, console của trình duyệt sẽ in rõ đang ở chế độ nào.
-
----
-
-## 8. Tài liệu nên đọc trước
-
-| Tài liệu | Đọc để làm gì |
-|----------|---------------|
-| [`docs/17-TONG-QUAN-FRONTEND.md`](docs/17-TONG-QUAN-FRONTEND.md) | Nắm toàn bộ frontend v2: màn hình, luồng, quyết định đã chốt |
-| [`docs/API.md`](docs/API.md) | **Hợp đồng chung với backend** (v2.6) — đổi phải báo nhau |
-| [`docs/16-YEU-CAU-API-BACKEND.md`](docs/16-YEU-CAU-API-BACKEND.md) | Việc backend cần làm để lên v2 |
-| [`docs/15-CHECKLIST-NGHIEM-THU-FE.md`](docs/15-CHECKLIST-NGHIEM-THU-FE.md) | Bấm thử từng màn — bản v2 ở mục 24–35 |
-| [`docs/README.md`](docs/README.md) | Bản đồ tài liệu. ⚠️ Tài liệu `01`–`14` mô tả bản v1 |
