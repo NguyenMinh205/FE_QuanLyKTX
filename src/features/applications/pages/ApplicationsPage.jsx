@@ -70,7 +70,7 @@ export default function ApplicationsPage() {
   });
 
   return (
-    <>
+    <div className="page-fade-in">
       <PageHeader
         breadcrumb={['Lưu trú & hợp đồng', 'Duyệt đơn đăng ký']}
         title="Duyệt đơn đăng ký"
@@ -130,6 +130,6 @@ export default function ApplicationsPage() {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

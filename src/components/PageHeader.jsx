@@ -1,4 +1,5 @@
 import { Typography, Space, Breadcrumb } from 'antd';
+import { HomeOutlined } from '@ant-design/icons';
 
 const { Text } = Typography;
 
@@ -8,12 +9,26 @@ const { Text } = Typography;
  * @example <PageHeader breadcrumb={['Cơ sở vật chất', 'Phòng']} title="Quản lý phòng" extra={<Button />} />
  */
 export default function PageHeader({ title, description, extra, breadcrumb }) {
+  const breadcrumbItems = breadcrumb?.length > 0
+    ? [
+        {
+          title: (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <HomeOutlined style={{ fontSize: 12 }} />
+              <span>Trang chủ</span>
+            </span>
+          ),
+        },
+        ...breadcrumb.map((label) => ({ title: label })),
+      ]
+    : null;
+
   return (
-    <div style={{ marginBottom: 24 }}>
-      {breadcrumb?.length > 0 && (
+    <div className="page-fade-in" style={{ marginBottom: 24 }}>
+      {breadcrumbItems && (
         <Breadcrumb
-          style={{ marginBottom: 6, fontSize: 13 }}
-          items={['Trang chủ', ...breadcrumb].map((label) => ({ title: label }))}
+          style={{ marginBottom: 8, fontSize: 13 }}
+          items={breadcrumbItems}
         />
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
@@ -21,9 +36,9 @@ export default function PageHeader({ title, description, extra, breadcrumb }) {
           <h1
             style={{
               margin: 0,
-              fontSize: 22,
+              fontSize: 24,
               fontWeight: 700,
-              letterSpacing: '-0.02em',
+              letterSpacing: '-0.025em',
               color: 'var(--text-primary)',
               lineHeight: 1.3,
             }}
@@ -32,7 +47,7 @@ export default function PageHeader({ title, description, extra, breadcrumb }) {
           </h1>
           {description && (
             <div style={{ marginTop: 4 }}>
-              <Text type="secondary" style={{ fontSize: 13, lineHeight: 1.4 }}>
+              <Text type="secondary" style={{ fontSize: 13.5, lineHeight: 1.45 }}>
                 {description}
               </Text>
             </div>

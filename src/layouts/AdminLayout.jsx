@@ -129,18 +129,48 @@ export default function AdminLayout() {
 
   return (
     <Layout style={{ minHeight: '100vh', background: 'var(--layout-bg)' }}>
-      <Header style={{
-        background: '#fff', height: 68, lineHeight: 'normal', padding: isMobile ? '0 16px' : '0 24px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
-        borderBottom: '1px solid var(--line)', position: 'sticky', top: 0, zIndex: 20,
-        boxShadow: 'var(--shadow-xs)',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-          {isMobile && <Button type="text" icon={<MenuOutlined />} onClick={() => setDrawerOpen(true)} />}
+      <Header
+        className="glass-header"
+        style={{
+          height: 68,
+          lineHeight: 'normal',
+          padding: isMobile ? '0 16px' : '0 28px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 16,
+          borderBottom: '1px solid var(--line)',
+          position: 'sticky',
+          top: 0,
+          zIndex: 20,
+          boxShadow: 'var(--shadow-xs)',
+        }}
+      >
+        <div
+          style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, cursor: 'pointer' }}
+          onClick={() => navigate('/admin/dashboard')}
+        >
+          {isMobile && (
+            <Button
+              type="text"
+              icon={<MenuOutlined />}
+              onClick={(e) => {
+                e.stopPropagation();
+                setDrawerOpen(true);
+              }}
+              style={{ marginRight: -4 }}
+            />
+          )}
           <BrandLogo size={38} />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.25, whiteSpace: 'nowrap', letterSpacing: '-0.01em' }}>KÝ TÚC XÁ HaUI</div>
-            {!isMobile && <Text type="secondary" style={{ fontSize: 12 }}>Trường Đại học Công nghiệp Hà Nội</Text>}
+            <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.25, whiteSpace: 'nowrap', letterSpacing: '-0.015em', color: 'var(--text-primary)' }}>
+              KÝ TÚC XÁ HaUI
+            </div>
+            {!isMobile && (
+              <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
+                Hệ thống Quản lý Ký túc xá • Phân hệ Cán bộ
+              </Text>
+            )}
           </div>
         </div>
 
@@ -161,12 +191,26 @@ export default function AdminLayout() {
               style={{ background: 'var(--brand-soft)', color: 'var(--brand)', fontWeight: 600 }}
             />
             {!isMobile && (
-              <div style={{ lineHeight: 1.2 }}>
+              <div style={{ lineHeight: 1.25, textAlign: 'left' }}>
                 <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-primary)' }}>{user?.fullName}</div>
-                <Text type="secondary" style={{ fontSize: 11, display: 'block' }}>{ROLE_LABEL[user?.role]}</Text>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 1 }}>
+                  <span
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: 600,
+                      color: user?.role === ROLES.ADMIN ? '#4338CA' : 'var(--brand)',
+                      background: user?.role === ROLES.ADMIN ? '#EEF2FF' : 'var(--brand-soft)',
+                      padding: '1px 6px',
+                      borderRadius: 9999,
+                      display: 'inline-block',
+                    }}
+                  >
+                    {ROLE_LABEL[user?.role]}
+                  </span>
+                </div>
               </div>
             )}
-            <DownOutlined style={{ fontSize: 10, color: 'var(--text-tertiary)', marginLeft: 2 }} />
+            <DownOutlined style={{ fontSize: 10, color: 'var(--text-tertiary)', marginLeft: 4 }} />
           </button>
         </Dropdown>
       </Header>
@@ -174,7 +218,7 @@ export default function AdminLayout() {
       <Layout>
         {!isMobile && (
           <Sider
-            width={248}
+            width={252}
             theme="light"
             style={{
               borderRight: '1px solid var(--line)',
@@ -200,7 +244,7 @@ export default function AdminLayout() {
           {menu}
         </Drawer>
 
-        <Content style={{ padding: isMobile ? 16 : 24, background: 'var(--layout-bg)', minWidth: 0 }}>
+        <Content style={{ padding: isMobile ? 16 : '24px 28px', background: 'var(--layout-bg)', minWidth: 0 }}>
           {/* Một màn hỏng không kéo sập menu; key theo đường dẫn nên bấm sang màn khác là dựng lại từ đầu */}
           <ErrorBoundary key={location.pathname}><Outlet /></ErrorBoundary>
         </Content>

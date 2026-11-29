@@ -10,6 +10,8 @@
 export const BRAND = '#1263D6';
 export const BRAND_HOVER = '#0E4FB0';
 export const BRAND_SOFT = '#EFF6FF';
+export const BRAND_GRADIENT = 'linear-gradient(135deg, #1263D6 0%, #0E4FB0 100%)';
+export const BRAND_SUBTLE = 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)';
 export const TEXT_PRIMARY = '#0F172A';
 export const TEXT_SECONDARY = '#475569';
 export const TEXT_TERTIARY = '#64748B';
@@ -50,6 +52,9 @@ export const antdTheme = {
     motionEaseInBack: 'cubic-bezier(0.64, 0, 0.78, 0)',
     motionDurationMid: '0.2s',
     motionDurationSlow: '0.28s',
+    boxShadow: '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03)',
+    boxShadowSecondary: '0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04)',
+    boxShadowTertiary: '0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04)',
   },
   components: {
     Layout: {
@@ -77,20 +82,20 @@ export const antdTheme = {
       borderRadiusLG: 12,
     },
     Button: {
-      controlHeight: 38,
+      controlHeight: 40,
       borderRadius: 8,
       fontWeight: 500,
     },
     Input: {
-      controlHeight: 38,
+      controlHeight: 40,
       borderRadius: 8,
     },
     Select: {
-      controlHeight: 38,
+      controlHeight: 40,
       borderRadius: 8,
     },
     DatePicker: {
-      controlHeight: 38,
+      controlHeight: 40,
       borderRadius: 8,
     },
     Tabs: {

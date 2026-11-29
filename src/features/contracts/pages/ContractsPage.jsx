@@ -116,14 +116,14 @@ export default function ContractsPage() {
   ];
 
   return (
-    <>
+    <div className="page-fade-in">
       <PageHeader
         breadcrumb={['Lưu trú & hợp đồng', 'Hợp đồng']}
         title="Quản lý hợp đồng"
         description="Hợp đồng tạo khi duyệt đơn — theo dõi hạn, thanh lý khi sinh viên trả phòng và xác nhận hoàn cọc"
       />
 
-      <Card styles={{ body: { paddingTop: 0 } }}>
+      <Card style={{ borderRadius: 14, boxShadow: 'var(--shadow-card)' }} styles={{ body: { paddingTop: 0 } }}>
         <Tabs
           activeKey={tab}
           onChange={changeTab}
@@ -186,6 +186,6 @@ export default function ContractsPage() {
         onClose={() => setOpenId(null)}
         onChanged={refetch}
       />
-    </>
+    </div>
   );
 }

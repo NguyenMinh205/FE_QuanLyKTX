@@ -127,25 +127,28 @@ export default function ResidentHome({ residence }) {
           {/* ---------- Chỗ ở + hợp đồng ---------- */}
           <Row gutter={[16, 16]}>
             <Col xs={24} md={12}>
-              <Card style={{ height: '100%' }} title={<CardTitle icon={<HomeOutlined style={{ color: 'var(--brand)' }} />} title="Chỗ ở của tôi" />}>
-                <Row2 label="Vị trí"><Text strong>{contract.room?.buildingName} · Phòng {placeTextOf(contract)}</Text></Row2>
-                <Row2 label="Phòng"><Text>{contract.room?.capacity} chỗ · Tầng {contract.room?.floor}</Text></Row2>
-                <Row2 label="Đơn giá"><Text strong style={{ color: 'var(--brand)' }}>{formatCurrency(contract.pricePerMonth)}</Text><Text type="secondary">/tháng</Text></Row2>
+              <Card
+                style={{ height: '100%', borderRadius: 14, boxShadow: 'var(--shadow-card)' }}
+                title={<CardTitle icon={<HomeOutlined style={{ color: 'var(--brand)', fontSize: 16 }} />} title="Chỗ ở hiện tại" />}
+              >
+                <Row2 label="Vị trí"><Text strong style={{ color: 'var(--text-primary)' }}>{contract.room?.buildingName} · Phòng {placeTextOf(contract)}</Text></Row2>
+                <Row2 label="Loại phòng"><Text>{contract.room?.capacity} chỗ · Tầng {contract.room?.floor}</Text></Row2>
+                <Row2 label="Đơn giá"><Text strong style={{ color: 'var(--brand)', fontSize: 15 }}>{formatCurrency(contract.pricePerMonth)}</Text><Text type="secondary" style={{ fontSize: 12 }}>/tháng</Text></Row2>
                 <Divider style={{ margin: '12px 0' }} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <Tooltip title={roommates.length ? roommates.map((m) => `${m.fullName} (${m.studentCode})`).join(', ') : 'Chưa có bạn cùng phòng'}>
-                    <Text type="secondary"><TeamOutlined /> Bạn cùng phòng: {roommates.length} người</Text>
+                    <Text type="secondary" style={{ fontSize: 13 }}><TeamOutlined /> Bạn cùng phòng: <Text strong>{roommates.length}</Text> người</Text>
                   </Tooltip>
-                  <Link to="/portal/my-residence">Xem chi tiết <ArrowRightOutlined /></Link>
+                  <Link to="/portal/my-residence" style={{ fontWeight: 500, fontSize: 13 }}>Chi tiết <ArrowRightOutlined /></Link>
                 </div>
               </Card>
             </Col>
             <Col xs={24} md={12}>
               <Card
-                style={{ height: '100%' }}
-                title={<CardTitle icon={<FileTextOutlined style={{ color: 'var(--brand)' }} />} title="Hợp đồng của tôi" extra={<StatusTag type="contract" value={contract.status} />} />}
+                style={{ height: '100%', borderRadius: 14, boxShadow: 'var(--shadow-card)' }}
+                title={<CardTitle icon={<FileTextOutlined style={{ color: 'var(--brand)', fontSize: 16 }} />} title="Hợp đồng lưu trú" extra={<StatusTag type="contract" value={contract.status} />} />}
               >
-                <Row2 label="Số hợp đồng"><Text strong style={{ fontFamily: 'monospace' }}>{contract.contractCode}</Text></Row2>
+                <Row2 label="Số hợp đồng"><Text strong style={{ fontFamily: 'monospace', color: 'var(--text-primary)' }}>{contract.contractCode}</Text></Row2>
                 <Row2 label="Gói thuê">
                   <Text strong>{CONTRACT_TERM[contract.term]?.label}</Text>
                   <div><Text type="secondary" style={{ fontSize: 12 }}>{formatDate(contract.startDate)} – {formatDate(contract.endDate)}</Text></div>
@@ -153,12 +156,12 @@ export default function ResidentHome({ residence }) {
                 <Row2 label="Tiền phòng cả kỳ"><Text strong>{formatCurrency(contract.totalRoomFee)}</Text></Row2>
                 <Row2 label="Tiền cọc"><Text strong>{formatCurrency(contract.depositAmount)}</Text></Row2>
                 <Divider style={{ margin: '12px 0' }} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <Text type="secondary">
-                    {expired ? <Text type="danger">Quá hạn {-daysLeft} ngày</Text>
-                      : expiring ? <Text type="warning">Còn {daysLeft} ngày</Text> : `Hết hạn ${formatDate(contract.endDate)}`}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    {expired ? <Text type="danger" strong>Quá hạn {-daysLeft} ngày</Text>
+                      : expiring ? <Text type="warning" strong>Còn {daysLeft} ngày</Text> : `Hết hạn ${formatDate(contract.endDate)}`}
                   </Text>
-                  <Link to="/portal/my-residence">Xem chi tiết <ArrowRightOutlined /></Link>
+                  <Link to="/portal/my-residence" style={{ fontWeight: 500, fontSize: 13 }}>Chi tiết <ArrowRightOutlined /></Link>
                 </div>
               </Card>
             </Col>
@@ -166,7 +169,8 @@ export default function ResidentHome({ residence }) {
 
           {/* ---------- Hóa đơn gần đây ---------- */}
           <Card
-            title={<CardTitle icon={<FileTextOutlined style={{ color: 'var(--brand)' }} />} title="Hóa đơn gần đây"
+            style={{ borderRadius: 14, boxShadow: 'var(--shadow-card)' }}
+            title={<CardTitle icon={<FileTextOutlined style={{ color: 'var(--brand)', fontSize: 16 }} />} title="Hóa đơn gần đây"
               extra={<Button type="text" icon={<ReloadOutlined />} onClick={refetchInvoices} aria-label="Tải lại hóa đơn" />} />}
             styles={{ body: { padding: 0 } }}
           >

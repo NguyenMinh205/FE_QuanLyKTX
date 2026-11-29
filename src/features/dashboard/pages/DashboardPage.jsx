@@ -38,7 +38,7 @@ export default function DashboardPage() {
   const actionLink = (label, to) => <Link to={to}>{label} <ArrowRightOutlined /></Link>;
 
   return (
-    <>
+    <div className="page-fade-in">
       <PageHeader
         breadcrumb={['Dashboard']}
         title="Dashboard tổng quan"
@@ -46,15 +46,17 @@ export default function DashboardPage() {
         extra={(
           <>
             <Text type="secondary" style={{ fontSize: 13 }}>Cập nhật lúc {dayjs().format('HH:mm')}</Text>
-            <Button icon={<ReloadOutlined />} onClick={refreshAll} loading={summaryApi.loading && !!s}>Làm mới dữ liệu</Button>
+            <Button icon={<ReloadOutlined />} onClick={refreshAll} loading={summaryApi.loading && !!s} style={{ borderRadius: 8 }}>
+              Làm mới dữ liệu
+            </Button>
           </>
         )}
       />
 
-      {summaryApi.error && <Alert type="error" showIcon title={summaryApi.error} style={{ marginBottom: 16 }} />}
+      {summaryApi.error && <Alert type="error" showIcon style={{ borderRadius: 10, marginBottom: 16 }} title={summaryApi.error} />}
       {!consistent && (
         <Alert
-          type="warning" showIcon style={{ marginBottom: 16 }}
+          type="warning" showIcon style={{ borderRadius: 10, marginBottom: 16 }}
           title="Số liệu giường không khớp"
           description={`Tổng ${o.total} ≠ đã ở ${o.occupied} + còn trống ${o.available} + bảo trì ${o.maintenance}. Báo lại cho nhóm backend.`}
         />
@@ -64,7 +66,7 @@ export default function DashboardPage() {
       <Row gutter={[16, 16]}>
         <Col xs={12} xl={6}>
           <StatCard label="Tổng số giường" icon={<HomeOutlined style={{ color: 'var(--brand)' }} />} value={o?.total} loading={loading}
-            footer={<Text type="secondary">Trong đó <b>{o?.maintenance ?? 0}</b> giường đang bảo trì</Text>} />
+            footer={<Text type="secondary">Trong đó <Text strong>{o?.maintenance ?? 0}</Text> giường bảo trì</Text>} />
         </Col>
         <Col xs={12} xl={6}>
           <StatCard label="Đang có người ở" icon={<UserOutlined style={{ color: 'var(--brand)' }} />} value={o?.occupied} valueColor="var(--brand)" loading={loading}
@@ -128,6 +130,6 @@ export default function DashboardPage() {
           <RevenueChart />
         </div>
       )}
-    </>
+    </div>
   );
 }

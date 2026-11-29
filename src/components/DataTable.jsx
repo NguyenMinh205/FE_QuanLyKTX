@@ -1,4 +1,5 @@
 import { Table, Input, Alert } from 'antd';
+import EmptyState from './EmptyState';
 
 /**
  * Bảng danh sách dùng chung cho MỌI màn hình danh sách.
@@ -41,11 +42,11 @@ export default function DataTable({
   onRow,
   rowClassName,
 }) {
-  if (error) return <Alert type="error" title={error} showIcon />;
+  if (error) return <Alert type="error" title={error} showIcon style={{ borderRadius: 10 }} />;
   // ⚠️ antd Table sập ("rawData.some is not a function") nếu dataSource không phải mảng — gặp khi backend trả danh
   // sách sai định dạng. Báo rõ thay vì làm sập cả màn.
   if (data != null && !Array.isArray(data)) {
-    return <Alert type="error" showIcon title="Máy chủ trả danh sách sai định dạng" description="Cần mảng (API.md mục 1.2). Báo nhóm backend kèm đường dẫn của màn này." />;
+    return <Alert type="error" showIcon style={{ borderRadius: 10 }} title="Máy chủ trả danh sách sai định dạng" description="Cần mảng (API.md mục 1.2). Báo nhóm backend kèm đường dẫn của màn này." />;
   }
 
   // Đổi bộ lọc thì luôn quay về trang 1, nếu không người dùng sẽ thấy trang trống
@@ -78,13 +79,19 @@ export default function DataTable({
         dataSource={data || []}
         loading={loading}
         scroll={{ x: scrollX }}
-        locale={{ emptyText: loading ? ' ' : 'Không có dữ liệu phù hợp' }}
+        locale={{
+          emptyText: loading ? (
+            <div style={{ minHeight: 120 }} />
+          ) : (
+            <EmptyState description="Không có dữ liệu phù hợp với bộ lọc hiện tại" />
+          ),
+        }}
         pagination={{
           current: meta?.page,
           pageSize: meta?.limit,
           total: meta?.total,
           showSizeChanger: false,
-          showTotal: (total) => `Tổng ${total} ${unit}`,
+          showTotal: (total) => `Tổng cộng ${total.toLocaleString('vi-VN')} ${unit}`,
           onChange: (page) => onFiltersChange({ ...filters, page }),
         }}
       />

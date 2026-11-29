@@ -98,7 +98,7 @@ function InvoicesView({ searchParams }) {
   const pctOf = (v) => (total ? formatPercent((v / total) * 100) : '—');
 
   return (
-    <>
+    <div className="page-fade-in">
       <PageHeader
         breadcrumb={['Tài chính', 'Hóa đơn']}
         title="Hóa đơn"
@@ -133,7 +133,7 @@ function InvoicesView({ searchParams }) {
         </Col>
       </Row>
 
-      <Card>
+      <Card style={{ borderRadius: 14, boxShadow: 'var(--shadow-card)' }}>
         <DataTable
           key={tableKey}
           columns={columns}
@@ -185,6 +185,6 @@ function InvoicesView({ searchParams }) {
           onClose={(changed) => { setCollectId(null); if (changed) refetch(); }}
         />
       )}
-    </>
+    </div>
   );
 }

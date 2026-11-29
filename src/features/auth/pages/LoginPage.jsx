@@ -161,7 +161,7 @@ export default function LoginPage() {
         padding: screens.md ? '48px 36px' : '32px 20px',
         background: '#FFFFFF',
       }}>
-        <div style={{ width: '100%', maxWidth: 420 }}>
+        <div className="page-fade-in" style={{ width: '100%', maxWidth: 420 }}>
           {!screens.md && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
               <BrandLogo size={40} />
@@ -278,16 +278,50 @@ export default function LoginPage() {
             <Collapse
               ghost
               size="small"
-              style={{ marginTop: 14 }}
+              style={{ marginTop: 16 }}
               items={[{
                 key: 'demo',
-                label: <Text type="secondary" style={{ fontSize: 12 }}>Tài khoản thử ({USE_MOCK ? 'dữ liệu giả' : 'seed của backend'}) — chỉ hiện khi chạy dev</Text>,
+                label: (
+                  <Text type="secondary" style={{ fontSize: 12, fontWeight: 500 }}>
+                    ⚡ Điền nhanh tài khoản thử ({USE_MOCK ? 'Mock data' : 'Backend seed'})
+                  </Text>
+                ),
                 children: (
-                  <div style={{ display: 'grid', gap: 6, fontSize: 12 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
                     {DEMO_ACCOUNTS.map(([label, identifier, password]) => (
-                      <a key={identifier} onClick={() => form.setFieldsValue({ identifier, password })}>
-                        {label}: <code>{identifier}</code> / <code>{password}</code>
-                      </a>
+                      <button
+                        type="button"
+                        key={identifier}
+                        onClick={() => {
+                          form.setFieldsValue({ identifier, password });
+                          message.info(`Đã điền tài khoản: ${label}`);
+                        }}
+                        style={{
+                          background: '#F1F5F9',
+                          border: '1px solid #E2E8F0',
+                          borderRadius: 6,
+                          padding: '4px 8px',
+                          fontSize: 11.5,
+                          cursor: 'pointer',
+                          color: 'var(--text-secondary)',
+                          transition: 'all 0.15s ease',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = 'var(--brand)';
+                          e.currentTarget.style.color = 'var(--brand)';
+                          e.currentTarget.style.background = 'var(--brand-soft)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = '#E2E8F0';
+                          e.currentTarget.style.color = 'var(--text-secondary)';
+                          e.currentTarget.style.background = '#F1F5F9';
+                        }}
+                      >
+                        <span style={{ fontWeight: 600 }}>{label}</span>
+                      </button>
                     ))}
                   </div>
                 ),
