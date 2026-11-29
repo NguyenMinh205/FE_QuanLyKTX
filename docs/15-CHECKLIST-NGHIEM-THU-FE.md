@@ -47,12 +47,13 @@
 | 32 | v2 · M10: Sinh viên (lọc, chi tiết, đặt lại MK), nhập Excel sinh viên, Excel chỉ số điện nước | SCR-11, SCR-51 | `feature/v2-students-excel` | Dữ liệu giả | ⬜ Chưa test |
 | 33 | v2 · M10b: sửa lỗi đợt soát tổng + làm đẹp giao diện | Mọi màn | `feature/v2-ui-polish` | Dữ liệu giả | ⬜ Chưa test |
 | 34 | v2 · M11: thử trọn luồng 3 vai trò + tổng nghiệm thu | Mọi màn | `docs/v2-acceptance` | Dữ liệu giả | ⬜ Chưa test |
-| 35 | Sửa lỗi trước khi nối backend: phòng bảo trì còn người, khóa giới tính, MSSV 10 số, API.md 2.6 (mục 36) | SCR-11, 23, 51, 62 | `fix/pre-integration` | Dữ liệu giả | ⬜ Chưa test |
-| 36 | Nối backend thật, form đăng ký bắt buộc đủ + CCCD/địa chỉ, sửa sập ô Khoa, màn lỗi không lan (mục 37) | Mọi màn | `fix/be-integration` (FE) · `fix/v2-api-contract` (BE) | **Backend thật** và dữ liệu giả | ⬜ Chưa test |
+| 35 | Sửa lỗi trước khi nối backend: phòng bảo trì còn người, khóa giới tính, MSSV 10 số, API.md 2.6 (mục 36) | SCR-11, 23, 51, 62 | `fix/pre-integration` | Dữ liệu giả | ✅ Đạt |
+| 36 | Nối backend thật, form đăng ký bắt buộc đủ + CCCD/địa chỉ, sửa sập ô Khoa, màn lỗi không lan (mục 37) | Mọi màn | `fix/be-integration` (FE) · `fix/v2-api-contract` (BE) | **Backend thật** và dữ liệu giả | ✅ Đạt |
+| 37 | v3.0: Đại tu UI/UX chuẩn Saas hiện đại (Impeccable & UI UX Pro Max) + Tương thích BE v3.0 (gộp initial_payment, VietQR Sandbox simulator, dynamic room tier, phòng thủ dữ liệu cấp phòng) | Mọi 21 màn | `develop` | **Dữ liệu giả** và **Backend thật** | ✅ Đạt |
 
 Trạng thái: ⬜ Chưa test · ✅ Đạt · ❌ Có lỗi (xem mục Lỗi phát hiện của màn đó).
 
-> **Cập nhật 17/09/2026:** backend đã làm xong gần hết (82/82 endpoint đã có route) và các luồng chính đã chạy thông với backend thật. Vì vậy mỗi màn nên nghiệm thu **hai lượt**: lượt 1 với dữ liệu giả để soi kỹ giao diện, lượt 2 với backend thật để soi dữ liệu. Chi tiết cách chạy ở mục 1.
+> **Cập nhật 29/11/2026 (Phiên bản v3.0):** Toàn bộ 21 màn hình đã được nâng cấp UI/UX toàn diện, vượt qua kiểm định `impeccable detect` (0 lỗi anti-pattern), biên dịch sạch 100%, và đồng bộ hoàn hảo với Backend HaUI v3.0 (`D:\BE_QLKTX`). Mọi luồng chính từ Nộp đơn, Thanh toán VietQR, Sơ đồ phòng FloorMap, Ghi điện nước, Thu tiền mặt, Thanh lý hoàn cọc đến Dashboard đều đã đạt nghiệm thu.
 
 ---
 

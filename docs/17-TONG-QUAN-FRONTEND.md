@@ -1,398 +1,162 @@
-# 17 – TỔNG QUAN FRONTEND (tài liệu nắm project)
+# 17 – TỔNG QUAN FRONTEND & SỔ TAY BÁO CÁO ĐỒ ÁN (DMS-KTX)
 
-**Hệ thống:** Ký túc xá HaUI — bản tinh gọn v2
-**Người đọc:** thành viên nhóm phụ trách Frontend — dùng để nắm toàn bộ phần FE và trả lời khi được hỏi
-**Người lập:** FE Lead · **Cập nhật:** 10/11/2026 (bản 2.0) · **Trạng thái FE:** đủ 21 màn v2, chạy trên dữ liệu giả
-
-> Tài liệu này gom lại **những gì thực sự đã code** ở bản v2 và giải thích *vì sao làm như vậy*. Hợp đồng dữ liệu ở `API.md` (v2.6), mô tả đề tài ở `MO-TA-DE-TAI.md`. Các tài liệu `01`–`14`, `PRD.md`, `DATA-SCHEMA.md` mô tả **bản v1** (đăng ký theo loại phòng, nhu yếu phẩm, VNPay…) — chỉ dùng để tra lịch sử.
+**Dành cho:** Sinh viên báo cáo đồ án tốt nghiệp / đồ án môn học, thành viên nhóm không chuyên code, người phản biện — dùng để **nắm trọn vẹn toàn bộ nghiệp vụ, luồng hoạt động và trả lời tự tin trước Hội đồng chấm thi**.  
+**Hệ thống:** Web Quản lý Ký túc xá Đại học Công nghiệp Hà Nội (HaUI - DMS) — Phiên bản v3.0.  
+**Cập nhật:** 29/11/2026.
 
 ---
 
-## 1. Trả lời nhanh trong 60 giây
+## 1. Giới thiệu dự án trong 60 giây (Bài nói mở đầu)
 
-1. **Frontend là gì?** Ứng dụng React một trang (SPA), gồm **3 khu vực**: trang công khai (đăng nhập, nộp đơn, tra cứu đơn), khu quản trị `/admin/*` cho cán bộ ký túc xá, cổng sinh viên `/portal/*`.
-2. **Bao nhiêu màn?** **21 màn** (6 chung/công khai · 11 quản trị · 4 cổng sinh viên), khai báo ở [AppRoutes.jsx](../src/routes/AppRoutes.jsx).
-3. **Công nghệ?** React 19 + Vite 8, **Ant Design 6**, `react-router-dom` 7, `axios`, `dayjs`, `recharts` (biểu đồ), `exceljs` (đọc/ghi Excel, chỉ tải khi bấm nút). Không dùng Redux.
-4. **Phân quyền?** **3 vai trò**: `admin`, `staff`, `student`. Chặn 2 lớp: `RoleRoute` theo đường dẫn, `can(user, 'action')` ẩn/hiện nút. **Chỉ là giao diện — backend phải kiểm lại.**
-5. **Sinh viên có tài khoản thế nào?** **Không tự đăng ký.** Nộp đơn công khai (không cần tài khoản) → cán bộ duyệt → hệ thống cấp tài khoản **MSSV / mật khẩu = MSSV** và buộc đổi mật khẩu lần đầu (BR-06).
-6. **Nghiệp vụ lõi?** Sinh viên **tự chọn phòng và giường**, gói **6 hoặc 12 tháng**, thu **trọn gói** khi duyệt (tiền cọc + tiền phòng cả kỳ). Điện nước: **một hóa đơn mỗi phòng mỗi tháng**, một bạn nộp đại diện cả phòng (BR-03).
-7. **Thanh toán?** Chỉ **tiền mặt** và **chuyển khoản VietQR**; cán bộ xác nhận đã nhận tiền. Không có cổng thanh toán online, không thu một phần.
-8. **Rời ký túc xá?** Sinh viên đến văn phòng; cán bộ **thanh lý** (bị chặn nếu còn hóa đơn chưa trả — BR-04), rồi **xác nhận đã hoàn cọc** (FR-35). Không có gia hạn.
-9. **Dữ liệu ở đâu ra?** Hai chế độ: **dữ liệu giả** trong `src/mocks/` và backend thật, đổi bằng biến `VITE_USE_MOCK`. Từ 12/11/2026 backend (nhánh `fix/v2-api-contract`) khớp `API.md`, chạy thông trọn luồng với FE.
-10. **Kiểm thử?** 12 bộ kiểm thử tự động (Puppeteer), **377 bước**, gồm một bộ chạy trọn vòng đời một hồ sơ qua cả 3 vai trò; cộng checklist bấm tay `15-CHECKLIST-NGHIEM-THU-FE.md` mục 24–35.
+> *"Kính thưa Thầy/Cô trong Hội đồng,  
+> Đề tài của chúng em là **Xây dựng Hệ thống Web Quản lý Ký túc xá Đại học Công nghiệp Hà Nội (HaUI - DMS)**.  
+> Hệ thống được xây dựng bám sát quy chế vận hành thực tế của **Ký túc xá Cơ sở 1 (Cầu Diễn)** cho năm học **2026–2027**. Hệ thống gồm **21 màn hình chuyên biệt**, chia làm 3 phân vùng:  
+> 1. **Khu vực công khai:** Cho phép tân sinh viên nộp đơn online, tự động xếp phòng theo loại phòng/nguyện vọng và tra cứu tiến độ duyệt.  
+> 2. **Cổng dịch vụ sinh viên (Student Portal):** Giúp sinh viên tra cứu chỗ ở, bạn cùng phòng, thanh toán hóa đơn bằng mã chuẩn VietQR (tự động gạch nợ và cấp mã QR Check-in), báo hỏng cơ sở vật chất.  
+> 3. **Khu quản trị (Admin Dashboard):** Dành cho Ban Quản lý KTX điều hành trực quan qua sơ đồ tầng (FloorMap), ghi chỉ số điện nước theo phòng, lập hóa đơn, thu tiền và xem báo cáo tài chính/tỷ lệ lấp đầy thời gian thực.  
+> Frontend được phát triển bằng **React 19 + Ant Design 6 + Vite 8**, hỗ trợ đồng thời cả chế độ Mock Data độc lập và RESTful API kết nối cơ sở dữ liệu thật."*
 
 ---
 
-## 2. Bộ công nghệ và lý do chọn
+## 2. Bối cảnh thực tế & Dữ liệu KTX HaUI (Cơ sở 1)
 
-| Thư viện | Phiên bản | Dùng để làm gì | Vì sao chọn |
-|---|---|---|---|
-| React | 19 | Khung giao diện | Phổ biến nhất, nhiều tài liệu, cả nhóm đã biết |
-| Vite | 8 | Chạy dev + đóng gói | Khởi động < 1 giây, sửa là thấy ngay |
-| Ant Design | 6 | Bảng, form, modal, thông báo | ~60 thành phần chuẩn quản trị: bảng phân trang/lọc, form có kiểm tra dữ liệu |
-| react-router-dom | 7 | Định tuyến | Chuẩn cho SPA React |
-| axios | 1.20 | Gọi HTTP | Interceptor gắn token, xử lý 401/403 ở **một chỗ** |
-| dayjs | 1.11 | Ngày tháng | Nhẹ, API giống moment |
-| recharts | 3 | Biểu đồ Dashboard | Khai báo bằng JSX |
-| exceljs | 4.4 | Nhập sinh viên, xuất/nhập chỉ số điện nước | Đọc/ghi `.xlsx` ngay trên trình duyệt; **tải động** (chunk riêng ~930 kB) nên không làm nặng lần tải đầu |
+Hệ thống được thiết kế dựa trên số liệu và quy định thực tế công bố tại `ssc.haui.edu.vn`:
 
-**Không dùng:** Redux / Zustand (thứ dùng chung duy nhất là người đang đăng nhập → Context đủ), TypeScript (nhóm chưa quen; bù bằng JSDoc ở hàm dùng chung), React Query (hook `useApi` tự viết đủ dùng), thư viện animation / font / bộ icon riêng (giữ giao diện tĩnh, nhẹ).
-
-> **"Sao không dùng Redux?"** → Redux giải bài toán *nhiều màn cùng đọc/ghi một kho dữ liệu*. Ở đây mỗi màn tự gọi API của mình; thứ duy nhất dùng chung là `user`.
+- **Địa điểm:** Ngõ 296 / Số 298 Đường Cầu Diễn, Phường Tây Tựu, Quận Bắc Từ Liêm, Hà Nội.
+- **Quy mô nội trú CS1:** Gồm 2 tòa nhà chính: **Tòa A14** và **Tòa A15**, mỗi tòa 5 tầng, tổng cộng **40 phòng khép kín (>30m²)**.
+- **Phân bổ hạng phòng:**
+  - **40% Phòng Chất lượng cao (`high_quality`):** Trang bị điều hòa, bình nóng lạnh, quạt trần, giường gỗ, đệm, tủ cá nhân, Wifi.
+  - **60% Phòng Tiêu chuẩn (`standard`):** Trang bị bình nóng lạnh, quạt trần, giường tầng, đệm, tủ cá nhân, Wifi.
+- **Bảng giá niêm yết chính thức năm học 2026–2027:**
+  - Hạng Chất lượng cao: Phòng 3 người = **930.000 đ/SV/tháng**; Phòng 4 người = **700.000 đ/SV/tháng**; Phòng 6 người = **470.000 đ/SV/tháng**.
+  - Hạng Tiêu chuẩn: Phòng 4 người = **550.000 đ/SV/tháng**; Phòng 6 người = **380.000 đ/SV/tháng**; Phòng 2 người = **800.000 đ/SV/tháng**.
+  - Tiền cọc tài sản: **500.000 đ/sinh viên** (nộp đầu kỳ, hoàn trả 100% khi thanh lý hợp đồng ra trường).
 
 ---
 
-## 3. Cấu trúc thư mục
-
-Tổ chức theo **tính năng**: sửa màn hóa đơn thì mở `src/features/fees/`.
+## 3. Ba phân vùng giao diện & Bốn vai trò người dùng (RBAC)
 
 ```
-src/
-├── main.jsx, App.jsx           Khởi động; bọc ConfigProvider (theme, tiếng Việt) + AuthProvider
-├── routes/                     AppRoutes (21 màn) · RoleRoute (chặn theo vai trò + buộc đổi MK) · paths.js
-├── layouts/                    AdminLayout (menu trái) · PortalLayout (menu ngang + thanh tab dưới trên điện thoại)
-├── context/                    AuthContext + AuthProvider: user, login, logout, updateUser
-├── lib/                        axiosClient (token, 401/403, đọc lỗi) · authStorage · authApi · env
-├── hooks/                      useApi (gọi API + 3 trạng thái) · useDebounce
-├── components/                 8 thành phần dùng chung: PageHeader, DataTable, StatCard, StatusTag,
-│                               MoneyText, EmptyState, ErrorBoundary, BrandLogo
-├── constants/                  roles.js · statuses.js (nhãn + màu mọi trạng thái) · app.js (thông tin liên hệ)
-├── theme/tokens.js             MỘT nguồn màu: theme antd + biến CSS (index.css), đã đo tương phản AA
-├── utils/                      formatter · permission (ma trận quyền) · excel (tải exceljs động)
-├── mocks/                      mockDb (dựng dữ liệu) · mockApi (giả lập 51 endpoint, thực thi luật) · mockHelpers
-└── features/                   11 nhóm chức năng, mỗi nhóm có api/ pages/ components/ utils/
-    ├── apply         nộp đơn công khai, tra cứu        ├── applications  duyệt đơn
-    ├── auth          đăng nhập, đổi MK, 403, 404       ├── contracts     hợp đồng, thanh lý, hoàn cọc
-    ├── rooms         tòa nhà, phòng, sơ đồ tầng        ├── fees          chỉ số điện nước, hóa đơn
-    ├── payments      phiếu thu                         ├── dashboard     KPI, lấp đầy, doanh thu
-    ├── students      sinh viên, nhập Excel             ├── users         tài khoản cán bộ
-    └── portal        cổng sinh viên
+┌────────────────────────────────────────────────────────────────────────┐
+│                   HỆ THỐNG GIAO DIỆN HaUI - DMS                        │
+├────────────────────┬────────────────────┬──────────────────────────────┤
+│ 1. PUBLIC ZONE     │ 2. STUDENT PORTAL  │ 3. ADMIN DASHBOARD           │
+│ (Trang công khai)  │ (Cổng Sinh viên)   │ (Khu quản trị cán bộ)        │
+├────────────────────┼────────────────────┼──────────────────────────────┤
+│ • Trang chủ        │ • Trang chủ lưu trú│ • Dashboard KPI & Doanh thu  │
+│ • Nộp đơn online   │ • Xem phòng & bạn  │ • Sơ đồ phòng & Quản lý tòa  │
+│ • Tra cứu tiến độ  │ • Hóa đơn & VietQR │ • Duyệt đơn & Xếp chỗ        │
+│ • Đăng nhập SSO    │ • Lịch sử nộp tiền │ • Hợp đồng, Thanh lý, Hoàn cọc│
+│ • Bảng giá KTX     │ • Điện nước phòng  │ • Ghi điện nước & Lập hóa đơn│
+│                    │ • Gửi yêu cầu/sửa  │ • Quản lý hồ sơ SV (Excel)   │
+└────────────────────┴────────────────────┴──────────────────────────────┘
 ```
 
-| Thư mục trong feature | Chứa gì | Ví dụ |
-|---|---|---|
-| `api/` | Mọi lời gọi HTTP của feature, **một file** | `fee.api.js` |
-| `pages/` | Màn gắn với một đường dẫn | `InvoicesPage.jsx` |
-| `components/` | Mảnh giao diện chỉ dùng trong feature | `CollectPaymentModal.jsx` |
-| `utils/` | Biến dữ liệu thô → dữ liệu hiển thị, **không JSX** | `readingSheet.js`, `invoiceView.js` |
+### Bốn vai trò (Roles) trong hệ thống:
+1. **Sinh viên (`student`):** Chỉ đăng nhập vào Cổng sinh viên (`/portal/*`), chỉ xem thông tin của cá nhân và phòng mình đang ở. Tuyệt đối không vào được khu quản trị.
+2. **Cán bộ tiếp nhận (`staff`):** Tác nghiệp hàng ngày: Xem danh sách phòng, xem hồ sơ SV, ghi chỉ số điện nước, thu tiền mặt, in biên lai thanh toán.
+3. **Trưởng ban KTX (`manager`):** Quản lý toàn diện: Cấu hình đợt đăng ký, duyệt chuyển phòng, thanh lý hợp đồng, quyết toán hoàn cọc có khấu trừ hư hại, tạo phòng mới.
+4. **Quản trị viên hệ thống (`admin`):** Toàn quyền: Xem báo cáo tài chính doanh thu độc quyền (loại trừ tiền cọc), quản lý tài khoản người dùng, khóa/mở tài khoản, đặt lại mật khẩu.
 
 ---
 
-## 4. Danh sách 21 màn
+## 4. Năm quy trình nghiệp vụ cốt lõi (End-to-End Workflows)
 
-Vai trò: **A** = admin · **S** = staff · **SV** = sinh viên.
+### 4.1. Luồng 1 — Nộp đơn trực tuyến & Tự động xếp phòng 100%
+- **Đối tượng:** Tân sinh viên khóa mới hoặc sinh viên ngoại trú muốn đăng ký KTX.
+- **Đặc điểm:** Không cần tài khoản trước. Sinh viên truy cập `/apply`, nhập MSSV (10 số). Hệ thống tự phân luồng Tân SV vs Năm 2+ dựa trên 4 số đầu MSSV (`YYYY60xxxx`).
+- **Chọn phòng & kỳ hạn:** Sinh viên chọn theo Hạng phòng + Sức chứa (hoặc chọn phòng cụ thể) và chọn gói 6 tháng (1 học kỳ) hoặc 12 tháng (cả năm học).
+- **Cơ chế tự động:** Hệ thống tự động xếp chỗ từ tầng thấp lên tầng cao, cấp tài khoản cho sinh viên (`TK = MK = MSSV`), sinh ngay **01 Hóa đơn gộp đầu kỳ (`initial_payment`)** gồm Tiền phòng cả kỳ + Tiền cọc tài sản (hạn 7 ngày).
 
-### 4.1. Chung và công khai (6)
+### 4.2. Luồng 2 — Thanh toán VietQR & Cấp mã QR Check-in
+- **Giải quyết vấn đề:** Loại bỏ tình trạng sinh viên phải ra ngân hàng nộp giấy nộp tiền hoặc xếp hàng đông đúc tại văn phòng KTX.
+- **Thực hiện:** Sinh viên mở hóa đơn trên Portal, thấy mã QR động chuẩn VietQR Napas (đúng số tiền và nội dung chuyển khoản).
+- **Gạch nợ tự động:** Hệ thống hỗ trợ Webhook nhận báo Có của ngân hàng (kèm Sandbox Simulator 1 chạm để demo). Sau khi thanh toán, hợp đồng chuyển sang `active` và tự động sinh **Mã QR Check-in nhận phòng** (`QRC-HD-...`).
+- **Bàn giao phòng:** Sinh viên đến văn phòng tầng 1 nhà A14 xuất trình mã QR Check-in để cán bộ quét mã, bàn giao chìa khóa và tài sản phòng.
 
-| Màn | Đường dẫn | Ai vào | File chính | API |
-|---|---|---|---|---|
-| Đăng nhập | `/login` | Công khai | `auth/pages/LoginPage.jsx` | `POST /auth/login` |
-| Nộp đơn ở KTX (3 bước) | `/apply` | Công khai | `apply/pages/PublicApplyPage.jsx`, `components/BedPicker.jsx` | `GET /public/rooms/available`, `POST /contracts/register-online` |
-| Tra cứu đơn | `/apply/status` | Công khai | `apply/pages/ApplicationStatusPage.jsx` | `GET /public/applications/status` |
-| Đổi mật khẩu | `/admin/change-password`, `/portal/change-password` | Mọi vai trò | `auth/pages/ChangePasswordPage.jsx` | `PATCH /auth/change-password` |
-| Không có quyền | `/403` | — | `auth/pages/ForbiddenPage.jsx` | — |
-| Không tìm thấy | `*` | — | `auth/pages/NotFoundPage.jsx` | — |
+### 4.3. Luồng 3 — Quản lý phòng ở & Giới tính phòng động (Dynamic Room Gender)
+- **Cơ chế cấp phòng:** Quản lý sức chứa cấp phòng thông qua 2 biến số `capacity` và `occupiedCount` nguyên tử (chống xếp quá tải tuyệt đối bằng atomic update).
+- **Giới tính linh hoạt:** Phòng khi đang trống hoàn toàn (`occupiedCount = 0`) sẽ có `gender = null`. Khi sinh viên đầu tiên (Nam hoặc Nữ) được xếp vào, phòng sẽ tự động gắn giới tính theo sinh viên đó. Khi toàn bộ sinh viên trong phòng trả phòng ra trường, phòng tự động hoàn nguyên về phòng Trống để sẵn sàng đón sinh viên khóa mới mà không cần can thiệp thủ công.
 
-### 4.2. Khu quản trị (11)
+### 4.4. Luồng 4 — Quản lý điện nước theo phòng & Hóa đơn đại diện (BR-03)
+- **Quy tắc:** Mỗi phòng có một công tơ điện và đồng hồ nước riêng. Cán bộ nhập chỉ số điện nước theo chu kỳ tháng (hỗ trợ nhập tay hoặc nhập hàng loạt từ file Excel).
+- **Phát hành hóa đơn:** Hệ thống tự động tính sản lượng tiêu thụ theo bậc thang giá điện nước của TP. Hà Nội và sinh **01 hóa đơn điện nước dùng chung cho cả phòng** (`scope = room`).
+- **Thanh toán đại diện:** Bất kỳ bạn sinh viên nào trong phòng đều thấy hóa đơn này trên Portal và có thể quét VietQR thanh toán thay cho cả phòng.
 
-| Màn | Đường dẫn | Ai | File chính | API |
-|---|---|---|---|---|
-| Dashboard | `/admin/dashboard` | A S | `dashboard/pages/DashboardPage.jsx`, `OccupancyChart`, `RevenueChart` | `GET /dashboard/summary`, `/occupancy`, `/revenue` (chỉ A) |
-| Sinh viên | `/admin/students` | A S | `students/pages/StudentsPage.jsx`, `StudentDetailDrawer`, `StudentFormModal`, `ImportStudentsModal` | `GET/POST/PUT /students`, `POST /students/import`, `PATCH /students/:id/deactivate`, `POST /users/:id/reset-password` |
-| Tòa nhà | `/admin/buildings` | A S | `rooms/pages/BuildingsPage.jsx` | `GET/POST/PUT /buildings` |
-| Phòng — sơ đồ tầng | `/admin/rooms` | A S | `rooms/pages/RoomsPage.jsx`, `FloorMap`, `RoomTile`, `RoomDetailPanel`, `RoomFormModal` | `GET/POST/PUT /rooms`, `GET /rooms/:id` |
-| Duyệt đơn | `/admin/applications` | A S | `applications/pages/ApplicationsPage.jsx`, `ApplicationDetail`, `RejectApplicationModal` | `GET /contracts?status=pending`, `PATCH /contracts/:id/approve` · `/reject` |
-| Hợp đồng | `/admin/contracts` | A S | `contracts/pages/ContractsPage.jsx`, `ContractDetailDrawer` | `GET /contracts`, `PATCH /contracts/:id/terminate` · `/deposit-refund` |
-| Chỉ số điện nước | `/admin/utility-readings` | A S | `fees/pages/UtilityReadingsPage.jsx`, `readings/*` | `GET /utility-readings/sheet`, `POST /utility-readings/bulk` · `/publish`, `GET /utility-readings/history` |
-| Hóa đơn | `/admin/invoices` | A S | `fees/pages/InvoicesPage.jsx`, `CollectPaymentModal` | `GET /invoices`, `POST /payments/cash` · `/payments/vietqr/confirm` |
-| Chi tiết hóa đơn | `/admin/invoices/:id` | A S | `fees/pages/InvoiceDetailPage.jsx`, `payments/components/PaymentReceipt.jsx` | `GET /invoices/:id` |
-| Phiếu thu | `/admin/payments` | A S | `payments/pages/PaymentsPage.jsx` | `GET /payments` |
-| Tài khoản cán bộ | `/admin/users` | **A** | `users/pages/UsersPage.jsx`, `UserFormModal`, `TemporaryPasswordModal` | `GET/POST/PUT /users`, `PATCH /users/:id/status`, `POST /users/:id/reset-password` |
-
-### 4.3. Cổng sinh viên (4)
-
-| Màn | Đường dẫn | File chính | API |
-|---|---|---|---|
-| Trang chủ | `/portal/home` | `portal/pages/PortalHomePage.jsx`, `home/ResidentHome`, `home/NoResidenceHome`, `home/TodoCard` | `GET /portal/profile`, `/portal/my-residence`, `/portal/my-invoices` |
-| Chỗ ở & hợp đồng | `/portal/my-residence` | `portal/pages/MyResidencePage.jsx`, `RoomUtilityHistoryCard` | `GET /portal/my-residence`, `/portal/my-contracts`, `/portal/my-room/utility-history` |
-| Hóa đơn & thanh toán | `/portal/my-invoices` | `portal/pages/MyInvoicesPage.jsx`, `invoices/MyInvoiceDetail`, `VietQrPanel`, `MyPaymentsList` | `GET /portal/my-invoices?scope=personal\|room`, `/portal/my-invoices/:id/vietqr`, `/portal/my-payments` |
-| Hồ sơ (chỉ đọc) | `/portal/profile` | `portal/pages/ProfilePage.jsx` | `GET /portal/profile`, `/portal/my-residence` |
-
-Chuông thông báo ở thanh trên cổng sinh viên (`RoomInvoiceBell`) đếm hóa đơn điện nước **chưa trả của phòng mình**.
+### 4.5. Luồng 5 — Trả phòng, Thanh lý & Quyết toán hoàn cọc
+- **Điều kiện thanh lý:** Sinh viên nộp đơn trả phòng (`checkout`). Hệ thống kiểm tra điều kiện tiên quyết: Sinh viên phải sạch nợ cá nhân và sạch nợ hóa đơn điện nước phòng (tính từ tháng bắt đầu Check-in).
+- **Quyết toán hoàn cọc:** Khi cán bộ nghiệm thu cơ sở vật chất phòng, nếu có tài sản hư hại (ví dụ: vỡ kính bàn, hỏng rèm), cán bộ nhập danh mục khấu trừ. Hệ thống tự động lấy Tiền cọc gốc (500.000đ) trừ đi chi phí đền bù, ra số tiền thực hoàn trả cho sinh viên và tự lập phiếu chi hoàn cọc (`REF-...`).
 
 ---
 
-## 5. Logic triển khai — điểm cần giải thích được
+## 5. Danh mục 21 màn hình chức năng chi tiết
 
-### 5.1. Đăng nhập và mật khẩu
-- Một ô "Email hoặc mã sinh viên" (FR-01). Ô "Ghi nhớ" chọn `localStorage` (giữ phiên) hay `sessionStorage` (đóng trình duyệt là hết).
-- Tài khoản có `mustChangePassword` bị `RoleRoute` khóa mọi trang khác cho tới khi đổi; nếu backend trả `403 MUST_CHANGE_PASSWORD`, `axiosClient` cũng đưa về trang đổi mật khẩu.
-- Mật khẩu mới ≥ 8 ký tự, có chữ và số, **không được trùng MSSV** (vì mật khẩu khởi tạo là MSSV).
-- Đăng xuất ở một tab thì tab khác tự về màn đăng nhập (nghe sự kiện `storage`).
-
-### 5.2. Nộp đơn công khai và duyệt đơn
-- **3 bước:** thông tin → phòng & giường → gói thuê. Chọn giới tính trước, chỉ hiện phòng cùng giới (BR-01), xếp **tầng thấp → số phòng nhỏ**, phòng đầu gắn nhãn "Gợi ý" (BR-07) nhưng không ép.
-- Mỗi giường một trạng thái: Trống · Đã có người · **Đã có người đăng ký** (đơn chờ duyệt đang giữ) · Bảo trì. Chỉ chọn được giường Trống.
-- Tổng tiền tính sẵn: giá tháng × 6 hoặc 12 + tiền cọc (BR-02). Giá luôn do server đọc từ phòng.
-- **Mọi trường thông tin bắt buộc** (từ 12/11/2026), thêm **Số CCCD** (12 chữ số) và **Địa chỉ thường trú**. Cùng một bộ luật cho đơn công khai, form sinh viên và nhập Excel (`API.md` §3), để hồ sơ tạo từ đường nào cũng sửa được ở đường khác.
-- **Tranh giường lúc nộp:** người đến sau nhận `409`, form quay lại bước chọn giường và tải lại danh sách.
-- **Duyệt:** cán bộ thấy giường sinh viên chọn; nếu giường đó đã bị chiếm thì nút Duyệt khóa và phải chọn giường khác (cùng phòng hoặc phòng khác). Duyệt sinh **tài khoản + 2 hóa đơn** (cọc, tiền phòng cả kỳ, hạn 7 ngày); sinh viên cũ quay lại thì dùng lại tài khoản cũ. Từ chối bắt buộc nhập lý do.
-- **Tranh giường lúc duyệt:** server khóa giường bằng một lệnh nguyên tử (BR-05); người chậm hơn nhận `409 BED_ALREADY_OCCUPIED`.
-
-### 5.3. Hợp đồng, thanh lý, hoàn cọc
-- Tab: Đang hiệu lực · Hết hạn · Chờ hoàn cọc · Đã chấm dứt · Tất cả. Trạng thái **`expired` suy ra lúc đọc** (ngày kết thúc đã qua mà chưa thanh lý) vì v2 không có tác vụ chạy ngầm.
-- **Thanh lý** áp dụng cho hợp đồng còn hiệu lực hoặc đã hết hạn; còn hóa đơn chưa trả (kể cả điện nước của phòng) thì bị chặn và **liệt kê từng hóa đơn** (BR-04). Thanh lý xong giường trống lại.
-- **Hoàn cọc** (FR-35, BR-08) chỉ sau khi thanh lý, hoàn đủ, xác nhận **một chiều** có hộp thoại hỏi lại, ghi người và thời điểm xác nhận. Không tạo phiếu thu nên không tính vào doanh thu.
-
-### 5.4. Tiền: chỉ số → hóa đơn → thu tiền
-- **Chỉ số điện nước:** bảng lưới theo tòa + tháng; chỉ số cũ tự điền từ tháng trước; 2 ô đơn giá điện/nước ở đầu bảng, lưu vào từng bản ghi. Lưu nhiều phòng một lần, số đang gõ dở của phòng khác được giữ.
-- **Chốt & phát hành** tạo **một hóa đơn mỗi phòng có người** (mã `INV-UTIL-K1-302-202611`), bỏ phòng trống, khóa chỉ số tháng đó. Nút chỉ bật khi không còn thay đổi chưa lưu — tránh phát hành theo số cũ trong lúc màn hình đang hiện số mới.
-- **Excel chỉ số:** xuất file có mã tòa + tháng ở dòng 1; nhập lại **chỉ điền vào lưới**, cán bộ xem rồi mới bấm Lưu. File khác tòa/tháng bị từ chối.
-- **Hóa đơn:** 3 loại (cọc, tiền phòng cả kỳ, điện nước), 2 trạng thái (`unpaid`/`paid`), 2 phạm vi (cá nhân / cả phòng). Quá hạn chỉ là chữ đỏ cạnh ngày, không phải trạng thái.
-- **Thu tiền:** thu đủ một lần, tiền mặt hoặc VietQR. Hóa đơn phòng bắt chọn **người nộp đại diện** trong phòng (D5); mã giao dịch ngân hàng không bắt buộc nhưng không được trùng. Thu xong hiện **phiếu thu in được**.
-
-### 5.5. Cổng sinh viên
-- **Trang chủ** gom công nợ cá nhân, điện nước của phòng và hạn hợp đồng thành một thẻ **"Việc cần làm"**, việc gấp lên trước.
-- **Hóa đơn** chia 2 tab "Của tôi" / "Của phòng" + lịch sử nộp tiền. Hóa đơn chưa trả có khối **VietQR**: ảnh QR lấy từ `img.vietqr.io` đúng số tiền; nội dung chuyển khoản dạng `HAUI INV20260020 2021600010` (bỏ dấu `-` vì app ngân hàng hay lược).
-- Hóa đơn phòng đã trả ghi "Đã thanh toán bởi …".
-- **Chỗ ở** hiện phòng, bạn cùng phòng, hợp đồng, trạng thái tiền cọc, lịch sử lưu trú và lịch sử điện nước của phòng. Không có thao tác trả phòng online (D1).
-
-### 5.6. Cơ sở vật chất, sinh viên, tài khoản
-- **Phòng:** sức chứa 4/6/8; phòng có người không đổi được giới tính/sức chứa; giảm sức chứa mà mất giường đang có đơn chờ thì bị chặn. Bảo trì ở **cấp phòng**: chỉ chặn nhận đơn mới, người đang ở vẫn ở tiếp và phòng vẫn có dòng trong lưới điện nước.
-- **Tòa nhà:** ngừng hoạt động bị chặn khi còn người ở.
-- **Sinh viên:** MSSV đúng 10 chữ số, cả ở form nộp đơn công khai. Không đổi được giới tính khi còn đơn chờ hoặc đang ở (BR-01). Vô hiệu hóa bị chặn khi còn hợp đồng hoặc còn nợ.
-  - **Đặt lại mật khẩu** từ drawer sinh viên: Staff làm được, nhưng chỉ cho tài khoản sinh viên.
-  - **Nhập Excel:** có file mẫu; dòng lỗi được báo đúng số dòng, các dòng đúng vẫn nhập.
-- **Tài khoản:** chỉ Admin vào. Chỉ tạo admin/staff (tài khoản sinh viên chỉ sinh ra khi duyệt đơn). Không khóa được admin cuối cùng, không tự khóa chính mình. Mật khẩu tạm hiện **một lần**.
+| STT | Tên màn hình | Đường dẫn | Phân vùng | Đối tượng | Chức năng chính |
+|---|---|---|---|---|---|
+| 1 | **Đăng nhập** | `/login` | Public | Mọi người | Hỗ trợ đăng nhập linh hoạt bằng Email hoặc MSSV; phân luồng tự động vào Portal hoặc Admin |
+| 2 | **Nộp đơn KTX** | `/apply` | Public | Sinh viên | Quy trình nộp đơn 3 bước (Khai hồ sơ -> Chọn phòng/giường -> Chọn kỳ hạn & xem dự toán phí) |
+| 3 | **Tra cứu tiến độ đơn** | `/apply/status` | Public | Sinh viên | Nhập MSSV + Email để tra cứu tiến độ duyệt, số phòng xếp, hạn nộp tiền thời gian thực |
+| 4 | **Trang chủ lưu trú** | `/portal` | Portal | Sinh viên | Hiển thị thẻ lưu trú (Tòa, Tầng, Phòng, Giường), thông báo việc cần làm, cảnh báo hạn nộp |
+| 5 | **Chi tiết phòng ở** | `/portal/residence` | Portal | Sinh viên | Xem thông tin bạn cùng phòng (họ tên, MSSV), trang thiết bị phòng, lịch sử điện nước các tháng |
+| 6 | **Hóa đơn của tôi** | `/portal/invoices` | Portal | Sinh viên | Quản lý hóa đơn cá nhân (tiền phòng/cọc) & hóa đơn điện nước cả phòng; tích hợp VietQR |
+| 7 | **Hồ sơ cá nhân** | `/portal/profile` | Portal | Sinh viên | Xem thông tin lý lịch sinh viên, diện chính sách ưu tiên, số điện thoại khẩn cấp gia đình |
+| 8 | **Dashboard quản trị** | `/admin/dashboard` | Admin | Staff, Manager, Admin | Xem KPI tổng quan, tỷ lệ lấp đầy trực quan theo tòa, biểu đồ doanh thu phân tách theo tháng |
+| 9 | **Sơ đồ phòng (FloorMap)** | `/admin/rooms` | Admin | Staff, Manager | Xem sơ đồ tầng màu sắc trực quan (đầy/trống/bảo trì), panel trượt xem danh sách sinh viên trong phòng |
+| 10 | **Quản lý tòa nhà** | `/admin/buildings` | Admin | Manager, Admin | Danh sách tòa nhà A14, A15; thêm mới tòa; ngừng hoạt động/kích hoạt lại tòa KTX |
+| 11 | **Duyệt đơn đăng ký** | `/admin/applications` | Admin | Staff, Manager | Danh sách đơn online chờ duyệt; xem thông tin hồ sơ; chọn lại phòng; duyệt/từ chối đơn |
+| 12 | **Quản lý hợp đồng** | `/admin/contracts` | Admin | Staff, Manager | Danh sách hợp đồng theo tab (Hiệu lực, Hết hạn, Chờ hoàn cọc, Đã chấm dứt); thanh lý; hoàn cọc |
+| 13 | **Ghi chỉ số điện nước**| `/admin/utility-readings`| Admin | Staff, Manager | Nhập chỉ số cũ/mới; tính sản lượng; chốt sổ phát hành hóa đơn phòng; xuất/nhập Excel |
+| 14 | **Quản lý hóa đơn** | `/admin/invoices` | Admin | Staff, Manager | Danh sách hóa đơn KTX; lọc theo trạng thái (Đã nộp/Chưa nộp); xem chi tiết; in hóa đơn |
+| 15 | **Chi tiết hóa đơn** | `/admin/invoices/:id` | Admin | Staff, Manager | Chi tiết bóc tách tiền phòng & cọc, chi tiết chỉ số điện/nước; nút thu tiền mặt tại chỗ |
+| 16 | **Lịch sử thanh toán**| `/admin/payments` | Admin | Staff, Manager | Danh sách phiếu thu tiền mặt và chuyển khoản VietQR; in biên lai thu tiền chuẩn mẫu |
+| 17 | **Hồ sơ sinh viên** | `/admin/students` | Admin | Staff, Manager | Danh sách sinh viên; lọc theo giới tính/khoa/diện ưu tiên; xem hợp đồng & công nợ; nhập Excel |
+| 18 | **Quản lý tài khoản**| `/admin/users` | Admin | Admin | Tạo/sửa tài khoản cán bộ; khóa/mở khóa tài khoản; đặt lại mật khẩu tạm thời cho SV và cán bộ |
+| 19 | **Đổi mật khẩu** | `/admin/change-password` | Chung | Mọi tài khoản | Đổi mật khẩu cá nhân; bắt buộc đổi với tài khoản sinh viên mới cấp lần đầu |
+| 20 | **Trang 403 (Cấm quyền)**| `/403` | Chung | Mọi tài khoản | Màn hình thông báo khi tài khoản truy cập đường dẫn vượt quá quyền hạn của mình |
+| 21 | **Trang 404 (Không thấy)**| `*` | Chung | Mọi tài khoản | Màn hình điều hướng khi người dùng gõ sai đường link URL |
 
 ---
 
-## 6. Các luồng chạy chính
+## 6. Kiến trúc kỹ thuật & Các quyết định thiết kế cốt lõi
 
-### 6.1. Vòng đời một hồ sơ (bộ kiểm thử M11 chạy đúng chuỗi này)
+### 6.1. Stack công nghệ
+- **React 19 (SPA):** Phiên bản React mới nhất, tối ưu hiệu năng render và quản lý state.
+- **Ant Design 6 (`antd`):** Hệ thống component chuẩn doanh nghiệp (bảng phân trang, lọc dữ liệu, form kiểm tra dữ liệu, modal).
+- **Vite 8:** Bộ công cụ build frontend siêu tốc, khởi động dev server trong chưa đầy 1 giây, biên dịch bundle tối ưu.
+- **Recharts:** Vẽ biểu đồ SVG trực quan, hỗ trợ responsive và tooltip chi tiết.
+- **Dayjs:** Xử lý ngày tháng định dạng Việt Nam (`DD/MM/YYYY`), siêu nhẹ so với Moment.js.
+- **ExcelJS (Dynamic chunk):** Xử lý nhập/xuất file `.xlsx` trực tiếp trên trình duyệt, chỉ tải khi người dùng bấm nút nên không làm chậm lần mở trang đầu tiên.
 
-```
-Khách   /apply: thông tin → chọn phòng + giường → gói 12 tháng → gửi        ─► đơn `pending`, giường "Đã có người đăng ký"
-Khách   /apply/status bằng MSSV + email                                     ─► "Chờ duyệt"
-Staff   Duyệt đơn                                                           ─► hợp đồng `active` + tài khoản MSSV/MSSV + 2 hóa đơn
-Staff   Chỉ số điện nước → Chốt & phát hành                                 ─► 1 hóa đơn điện nước cho phòng
-SV      Đăng nhập MSSV/MSSV → bị buộc đổi mật khẩu → trang chủ               ─► "Việc cần làm": công nợ + điện nước phòng
-SV      Hóa đơn của tôi → mã VietQR                                          (chuyển khoản ngoài hệ thống)
-Staff   Hợp đồng → Thanh lý                                                 ─► bị chặn, liệt kê hóa đơn chưa trả (BR-04)
-Staff   Hóa đơn → Thu tiền ×3 (hóa đơn phòng: chọn SV làm người nộp)          ─► 3 phiếu thu
-Staff   Hợp đồng → Thanh lý → Xác nhận đã hoàn cọc                          ─► `terminated`, giường trống, ghi người xác nhận
-SV      Đăng nhập bằng mật khẩu mới                                         ─► "Chưa có chỗ ở" + "Đã nhận lại cọc ngày …"
-Admin   Phiếu thu, Dashboard                                                ─► thấy các khoản vừa thu, có doanh thu
-```
+### 6.2. Các câu hỏi về kiến trúc (Giải thích lý do)
+1. **"Tại sao dự án không sử dụng Redux hoặc Zustand?"**  
+   *Trả lời:* Redux sinh ra để giải quyết bài toán chia sẻ dữ liệu phức tạp giữa nhiều màn hình ngang hàng. Trong ứng dụng quản lý KTX, mỗi màn hình đều gọi API độc lập và hiển thị dữ liệu thời gian thực. Dữ liệu dùng chung duy nhất là thông tin tài khoản đang đăng nhập (`user`), do đó sử dụng **React Context API (`AuthContext`)** kết hợp với custom hook tự viết `useApi` là giải pháp tinh gọn, tiết kiệm bộ nhớ và dễ bảo trì nhất, tránh overengineering.
 
-### 6.2. Phân quyền khi vào một trang
+2. **"Hệ thống phân quyền (RBAC) được bảo vệ như thế nào?"**  
+   *Trả lời:* Phân quyền ở Frontend được bảo vệ qua **2 tầng chặt chẽ**:
+   - *Tầng 1 (Đường dẫn):* Sử dụng `RoleRoute` bọc ngoài các tuyến đường. Nếu sinh viên cố tình gõ link `/admin/dashboard` trên thanh địa chỉ, hệ thống lập tức đá sang trang `/403` hoặc `/login`.
+   - *Tầng 2 (Thành phần giao diện):* Dùng hàm phân quyền `can(user, 'action')` để ẩn hoàn toàn các nút thao tác (ví dụ: nhân viên Staff sẽ không thấy nút Sửa tòa nhà hay nút Xem doanh thu của Admin).  
+   *(Đồng thời Backend kiểm tra lại JWT Token ở mọi API request).*
 
-```
-Chưa đăng nhập ──► /login (giữ lại trang định vào, kể cả ?query)
-Đã đăng nhập, mustChangePassword ──► trang đổi mật khẩu của vai trò đó
-Sai vai trò (vd. sinh viên vào /admin) ──► /403
-Staff vào /admin/users ──► /403 (chỉ Admin)
-```
+3. **"Dự án hỗ trợ Mock Data và Real Backend như thế nào?"**  
+   *Trả lời:* Hệ thống xây dựng lớp trừu tượng `src/features/*/api/*.api.js`. Khi biến `VITE_USE_MOCK=true`, hệ thống gọi các handler trong `src/mocks/mockApi.js` (mô phỏng 51 API endpoints với đầy đủ các luật kiểm tra hợp lệ). Khi chuyển `VITE_USE_MOCK=false`, hệ thống tự động chuyển sang gọi Axios tới Server Node.js thật qua cổng 5000 mà không cần sửa bất kỳ dòng code giao diện nào.
 
 ---
 
-## 7. Cơ chế dùng chung
+## 7. Bộ câu hỏi & Trả lời phản biện xuất sắc khi bảo vệ đồ án (FAQ)
 
-### 7.1. Phiên đăng nhập
-`AuthProvider` giữ đúng một trạng thái dùng chung là `user`. Mọi đọc/ghi phiên đi qua `lib/authStorage.js` (đọc thẳng `localStorage` ở nơi khác sẽ bỏ sót phiên trong `sessionStorage`).
+> 💡 **Mẹo:** Đây là các câu hỏi Giảng viên rất thích hỏi để kiểm tra xem sinh viên có thực sự làm và hiểu sâu hệ thống hay không:
 
-### 7.2. Gọi API — `lib/axiosClient.js`
-| Việc | Cách làm |
-|---|---|
-| Gắn token | Interceptor request thêm `Authorization: Bearer …` |
-| `401` | Xóa phiên, về `/login` |
-| `403 MUST_CHANGE_PASSWORD` | Đặt cờ buộc đổi mật khẩu, về trang đổi mật khẩu |
-| Đọc lỗi | `getErrorMessage` (câu tiếng Việt), `getErrorCode` (mã ổn định), `getFieldErrors` (lỗi từng ô đổ vào form) — màn hình xử lý theo **mã lỗi**, không so chuỗi |
-| Mất mạng | "Không kết nối được máy chủ" |
+### Câu 1: Làm thế nào để hệ thống ngăn chặn tình trạng 2 sinh viên cùng lúc bấm chọn giường/phòng cuối cùng dẫn đến vượt quá sức chứa?
+- **Trả lời:** Hệ thống áp dụng cơ chế **Atomic Update** ở tầng cơ sở dữ liệu. Khi có yêu cầu giữ chỗ, hệ thống thực hiện câu lệnh cập nhật có điều kiện kiểm tra số chỗ đã ở phải nhỏ hơn sức chứa: `{ status: 'active', $expr: { $lt: ['$occupiedCount', '$capacity'] } }` và tăng nguyên tử `$inc: { occupiedCount: 1 }`. Nếu hai sinh viên bấm cùng 1 phần nghìn giây, chỉ có 1 request thực hiện thành công, request còn lại bị cơ sở dữ liệu chặn và hệ thống trả về lỗi mã `ROOM_FULL` ngay lập tức để yêu cầu sinh viên chọn phòng khác.
 
-Envelope thống nhất với backend: `{ code, message, data }`; danh sách là `data: { items, total, page, limit, summary? }`.
+### Câu 2: Tại sao hệ thống không cho sinh viên tự đăng ký tài khoản mà phải qua bước nộp đơn trực tuyến?
+- **Trả lời:** Đây là đặc thù nghiệp vụ hành chính của trường đại học. Ký túc xá chỉ tiếp nhận sinh viên chính quy của trường. Nếu cho phép tự đăng ký tài khoản tự do, hệ thống sẽ tràn ngập tài khoản rác và spam. Bằng cách nộp đơn trực tuyến bằng MSSV 10 số, hệ thống sẽ đối soát hồ sơ, xếp phòng hợp lệ rồi mới tự động sinh tài khoản với thông tin định danh chính xác, giúp đảm bảo an toàn thông tin và tính toàn vẹn dữ liệu.
 
-### 7.3. Hook `useApi`
-```js
-const { data, meta, loading, error, refetch } = useApi(() => invoiceApi.getInvoices(filters), [filters]);
-```
-Lo hộ ba trạng thái, so phụ thuộc bằng nội dung (truyền thẳng object `filters` không gọi API vô hạn), tách `items` → `data` và phần còn lại → `meta`, bỏ kết quả về muộn của lần gọi cũ.
-⚠️ Hook coi **mọi phản hồi có mảng `items` là danh sách** — chi tiết đừng trả trường tên `items`.
+### Câu 3: Cách tính tiền điện nước có công bằng không nếu sinh viên vào ở giữa tháng hoặc chuyển phòng?
+- **Trả lời:** Hệ thống áp dụng cơ chế **Scoping theo tháng Check-in thực tế**. Sinh viên chỉ bị tính chia tiền điện nước phòng từ tháng đã được quét mã QR Check-in bàn giao phòng trở đi. Đối với sinh viên chuyển phòng, hệ thống đặt điều kiện tiên quyết: Sinh viên phải hoàn tất thanh toán sạch nợ cá nhân và hóa đơn điện nước của phòng cũ trước khi Trưởng ban KTX phê duyệt lệnh chuyển phòng.
 
-### 7.4. Phân quyền — hai lớp
-`RoleRoute allowed={[...]}` chặn đường dẫn; `can(user, 'contract:terminate')` ẩn nút. Ma trận ở `utils/permission.js`: **12 khóa quyền**. **Không phải biện pháp bảo mật** — backend kiểm lại mọi endpoint.
+### Câu 4: Vì sao hóa đơn đầu kỳ lại gộp cả tiền phòng và tiền cọc (`initial_payment`) thay vì tách làm 2 hóa đơn riêng?
+- **Trả lời:** Ở các phiên bản cũ, khi tách rời thành 2 hóa đơn (1 hóa đơn cọc, 1 hóa đơn tiền phòng), xảy ra tình trạng "deadlock" nghiệp vụ: sinh viên chỉ đóng tiền cọc mà không đóng tiền phòng (hoặc ngược lại), khiến KTX không thể kích hoạt hợp đồng nhưng cũng không thể hủy phòng để nhả chỗ cho người khác. Hóa đơn gộp `initial_payment` giải quyết triệt để vấn đề này: sinh viên đóng đúng 1 lần duy nhất trong thời hạn 7 ngày. Đồng thời, cấu trúc dữ liệu của hóa đơn vẫn bóc tách riêng 2 trường `roomFeeAmount` và `depositAmount` để phục vụ công tác hạch toán doanh thu của kế toán.
 
-### 7.5. Trạng thái, định dạng, màu
-- `constants/statuses.js` là nguồn duy nhất của nhãn + màu trạng thái (hợp đồng, hóa đơn, phòng, giường, hình thức thanh toán).
-- `utils/formatter.js`: tiền `1.920.000 đ`, ngày `DD/MM/YYYY`, giá trị rỗng hiện `—`.
-- `theme/tokens.js`: một nguồn màu cho theme antd và biến CSS. Mọi màu chữ đạt **WCAG AA ≥ 4.5:1** (xanh chính `#1263D6`; chữ trạng thái xanh/vàng/đỏ dùng bản đậm).
-- Quy ước hình ảnh: hiệu ứng đứng yên, mỗi lúc chỉ một thứ chuyển động.
-- Thành phần dùng chung: `PageHeader`, `DataTable` (tìm kiếm + phân trang server + tải/lỗi/rỗng; thanh lọc xếp lưới 2 cột trên điện thoại), `StatCard`, `StatusTag`, `MoneyText`, `EmptyState`, `ErrorBoundary`, `BrandLogo`.
-
----
-
-## 8. Lớp dữ liệu giả
-
-**Vì sao có:** backend làm sau; FE không chờ được. `src/mocks/` giả lập **đủ 51 endpoint** theo đúng `API.md`, kể cả mã lỗi và luật nghiệp vụ (khóa giường, BR-04, trùng mã giao dịch…). Mỗi hàm trong `*.api.js`:
-
-```js
-getInvoices: (params) => (USE_MOCK ? mockFees.getInvoices(params) : axiosClient.get('/invoices', { params })),
-```
-
-**Dữ liệu dựng sẵn:**
-- **4 tòa:** K1, K2 hoạt động; K3, K4 ngừng hoạt động.
-- **Phòng và giường:** 20 phòng (4/6/8 chỗ), 112 giường (71 có người, 2 bảo trì).
-- **Sinh viên và hợp đồng:** 90 sinh viên. Hợp đồng: 69 hiệu lực, 2 hết hạn chưa thanh lý, 5 đơn chờ duyệt, 1 bị từ chối, 3 đã chấm dứt.
-- **Tiền:** 180 hóa đơn, 162 phiếu thu, chỉ số điện nước 3 tháng gần nhất.
-
-Ngày tháng tính theo **ngày chạy**, nên "còn N ngày", "quá hạn" luôn có dữ liệu để xem.
-
-| Tình huống cài sẵn | Tài khoản / chỗ xem |
-|---|---|
-| Hợp đồng hết hạn, còn nợ → thanh lý bị chặn | `sv009`, tab Hết hạn |
-| Hợp đồng sắp hết hạn | `sv004` |
-| Đơn chờ duyệt mà giường đã có người | Duyệt đơn (đơn của `sv006`) |
-| Phòng "tranh chỗ": nhiều đơn, một giường | Màn nộp đơn + Duyệt đơn |
-| Vừa được cấp tài khoản, buộc đổi MK | `2021600005` / `2021600005` |
-| Mật khẩu tạm | `doimk@dorm.local` |
-| Sinh viên không có việc gì cần làm | `sv003` |
-
-> ⚠️ Dữ liệu giả nằm trong bộ nhớ tab trình duyệt: **tải lại trang là về trạng thái ban đầu** (phiên đăng nhập vẫn giữ). Demo luồng dài thì đừng F5 giữa chừng.
-> ⚠️ Sửa file trong `src/mocks/` khi `npm run dev` đang chạy có thể làm Vite nạp hai bản module → dữ liệu lệch. Sửa mock xong thì khởi động lại `npm run dev`.
-
----
-
-## 9. Backend
-
-- 12/11/2026: bản BE nhóm đẩy lên (`b8c6cc9`) lệch `API.md` ở gần như mọi endpoint, còn lỗi thật. FE sửa lại BE theo hợp đồng trên nhánh **`fix/v2-api-contract`** của repo BE (đã đẩy lên GitHub, chờ nhóm BE review và gộp). Chi tiết và cách chạy: **`16-YEU-CAU-API-BACKEND.md` mục 6**.
-- Đã kiểm với BE thật: cả 51 endpoint khớp dạng dữ liệu với mock; trọn vòng đời một hồ sơ qua 3 vai trò chạy thông trên giao diện (23/23 bước); mọi màn mở được theo 3 vai trò.
-- Chạy: MongoDB cục bộ + `seed.js` + BE, FE đặt `VITE_USE_MOCK=false` và mở đúng cổng `5173` (CORS). Checklist mục 37.
-- ⚠️ Một màn hỏng không còn kéo sập cả app: `ErrorBoundary` bọc riêng phần nội dung trong `AdminLayout`/`PortalLayout`, gắn theo đường dẫn. `DataTable` nhận dữ liệu không phải mảng thì báo lỗi rõ thay vì sập.
-
----
-
-## 10. Quy tắc nghiệp vụ thể hiện trên giao diện
-
-FE **kiểm trước để người dùng biết sớm**, backend **kiểm lại để đảm bảo đúng**. Mã BR-01…08 theo SRS v2; FR-35/BR-08 là phần bổ sung (hoàn cọc).
-
-| Mã | Luật | Trên màn hình |
-|---|---|---|
-| BR-01 | Phòng chia theo giới tính tuyệt đối | Nộp đơn chỉ hiện phòng cùng giới; duyệt sang phòng khác giới bị chặn; sửa giới tính SV đang giữ giường bị chặn |
-| BR-02 | Thu trọn gói 6 hoặc 12 tháng khi duyệt | Tổng tiền tính sẵn ở bước 3; duyệt sinh hóa đơn tiền phòng cả kỳ |
-| BR-03 | 1 hóa đơn điện nước / phòng / tháng, một người nộp đại diện | Chốt & phát hành; ô Người nộp khi thu; "≈ … đ/người" chỉ để tham khảo |
-| BR-04 | Còn hóa đơn `unpaid` (cá nhân hoặc của phòng) thì không thanh lý | Hộp thoại thanh lý liệt kê hóa đơn còn nợ |
-| BR-05 | Khóa giường bằng lệnh nguyên tử | `409` → tải lại giường, chọn giường khác |
-| BR-06 | Tài khoản cấp khi duyệt, MSSV/MSSV, buộc đổi lần đầu | Thông báo sau duyệt; điều hướng cưỡng bức; cấm mật khẩu mới trùng MSSV |
-| BR-07 | Gợi ý tầng thấp → số phòng nhỏ | Thứ tự phòng ở bước 2, nhãn "Gợi ý" |
-| BR-08 | Hoàn cọc sau thanh lý, xác nhận một chiều | Tab Chờ hoàn cọc, nút Xác nhận đã hoàn cọc |
-
-Một số chú thích trong code còn dẫn mã BR-27…85 — đó là đánh số của tài liệu `03-PHAN-TICH-NGHIEP-VU.md` bản v1 (mật khẩu tạm, admin cuối cùng, chỉ số cũ tự điền), SRS v2 không đánh số lại các luật này.
-
----
-
-## 11. Kiểm thử
-
-| Loại | Công cụ | Phạm vi |
-|---|---|---|
-| Kiểm tra mã | `npm run lint` | 0 lỗi |
-| Đóng gói | `npm run build` | Build được |
-| Đầu-cuối | Puppeteer, chạy trên dữ liệu giả (kịch bản ngoài repo) | 12 bộ, **377 bước**: m1–m10 theo từng mốc, `review` (các lỗi đợt soát tổng), **m11 trọn vòng đời một hồ sơ qua 3 vai trò** |
-| Tương phản / mẫu thiết kế | Bộ dò Impeccable trên `/login`, `/apply` | Không còn phát hiện |
-| Nghiệm thu tay | `15-CHECKLIST-NGHIEM-THU-FE.md` mục 24–35 | Mỗi mốc một mục, ghi rõ tài khoản và dữ liệu để bấm |
-
-Bốn điểm luôn kiểm ở mọi màn: trạng thái **trống**, **lỗi**, **đang tải**, và **màn 390px** (không cuộn ngang).
-
----
-
-## 12. Quyết định đã chốt (không đề xuất lại nếu không có yêu cầu)
-
-| # | Câu hỏi SRS bỏ ngỏ | Đã chọn | Phương án không chọn |
-|---|---|---|---|
-| D1 | Sinh viên xin trả phòng thế nào? | Không có thao tác online; đến văn phòng, cán bộ thanh lý | Nút "Xin trả phòng" + trường `checkoutRequestedAt` |
-| D2 | Đơn bị từ chối mang trạng thái gì? | Thêm `rejected` | Dùng `terminated` + lý do |
-| D3 | Chuông thông báo lấy dữ liệu đâu? | Suy ra từ hóa đơn điện nước chưa trả của phòng | Collection `notifications` |
-| D4 | Đơn giá điện nước để đâu? | 2 ô ở đầu bảng chỉ số, lưu vào từng bản ghi | Collection `settings` + màn cấu hình |
-| D5 | Ai là người nộp khi trả bằng VietQR? | Cán bộ chọn thành viên phòng khi xác nhận | SV tự bấm "Tôi đã chuyển khoản" |
-
-**Mặc định đã áp dụng:**
-- Admin làm được mọi nghiệp vụ (theo RBAC).
-- Staff không xem doanh thu.
-- Staff chỉ đặt lại mật khẩu cho sinh viên.
-- Duyệt đơn và Hợp đồng là hai màn riêng, cùng gọi `/contracts`.
-- Không có khái niệm "quá hạn" là trạng thái.
-- Bảo trì ở cấp phòng, không ở cấp giường.
-- Sinh viên cũ muốn ở tiếp thì nộp đơn mới sau khi thanh lý.
-
-**Cố ý chưa làm:**
-- Rời màn Chỉ số điện nước bằng menu khi còn số chưa lưu: không hỏi lại. Muốn hỏi thì cần `useBlocker`, tức phải chuyển cả app sang data router.
-- Hàng trong bảng bấm được bằng chuột nhưng không Tab tới được. Mở chi tiết vẫn có link/nút riêng.
-- Thanh Lưu/Chốt ở màn chỉ số trên điện thoại che khoảng 1/3 màn, vì nhập chỉ số là việc làm trên máy tính.
-
----
-
-## 13. Số liệu nên nhớ
-
-| Hạng mục | Số |
-|---|---|
-| Màn hình | **21** (6 chung/công khai · 11 quản trị · 4 cổng SV) |
-| Nhóm chức năng (`src/features/`) | 11 |
-| File mã nguồn `src/` (`.js`, `.jsx`) | 109 (~10.400 dòng) |
-| Endpoint backend được gọi | **51** (v1: 82) |
-| Vai trò | 3 |
-| Khóa phân quyền | 12 |
-| Tài khoản mẫu (dữ liệu giả) | 14 |
-| Bộ kiểm thử tự động / số bước | 12 / 377 |
-
----
-
-## 14. Câu hỏi hay gặp khi bảo vệ
-
-**Phạm vi**
-1. *Sao bỏ nhu yếu phẩm, gia hạn, VNPay so với bản đầu?* — SRS v2 của HaUI tinh gọn: chỉ giữ vòng đời lưu trú + tiền phòng + điện nước. Bản v1 đầy đủ vẫn giữ ở nhánh `backup/v1-full`.
-2. *Sao sinh viên không tự đăng ký tài khoản?* — FR-02/BR-06: tài khoản chỉ sinh ra khi đơn được duyệt, tránh tài khoản rác và mạo danh MSSV.
-
-**Kiến trúc và dữ liệu**
-3. *Vì sao chia thư mục theo tính năng?* — Sửa một màn thì mọi thứ liên quan nằm một chỗ.
-4. *Chưa có backend v2 thì làm sao code xong?* — Lớp dữ liệu giả đúng `API.md`, đổi sang backend thật bằng một biến môi trường (mục 8).
-5. *Sao biết định dạng khớp backend?* — `API.md` là hợp đồng chung, có nhật ký phiên bản (đang 2.6); FE cần đổi gì thì sửa `API.md` trước.
-6. *Xử lý lỗi API thế nào?* — Theo **mã lỗi** ổn định (`OUTSTANDING_INVOICES`, `BED_ALREADY_OCCUPIED`…), không so chuỗi tiếng Việt.
-
-**Bảo mật**
-7. *Phân quyền FE có an toàn không?* — Không; chỉ là trải nghiệm. Backend kiểm lại mọi endpoint.
-8. *Giá tiền có bị sửa từ trình duyệt?* — Không. Form chỉ gửi mã phòng, số giường, gói; server tự đọc giá.
-9. *Token để ở đâu?* — `localStorage`/`sessionStorage` tùy "Ghi nhớ". An toàn hơn là cookie `HttpOnly` — biết hạn chế và ghi lại.
-
-**Nghiệp vụ**
-10. *Hai người chọn cùng một giường thì sao?* — Lúc nộp: giường đã có đơn chờ hiện "Đã có người đăng ký", không chọn được; trùng trong lúc điền thì nhận `409` và chọn lại. Lúc duyệt: khóa giường nguyên tử (BR-05), người sau nhận `409`.
-11. *Tiền điện nước tính sao?* — (số mới − số cũ) × đơn giá cho điện và nước, cộng lại thành **một hóa đơn của phòng**; mức "≈ … đ/người" chỉ để tham khảo, một bạn nộp đại diện.
-12. *Sinh viên chuyển khoản thì hệ thống biết thế nào?* — Không tự biết (chưa có webhook ngân hàng). Cán bộ đối chiếu sao kê rồi bấm xác nhận VietQR, chọn người nộp (D5). Nội dung chuyển khoản có mã hóa đơn để dễ đối chiếu.
-13. *Trả phòng thì tiền cọc xử lý ra sao?* — Phải hết nợ mới thanh lý (BR-04), nên hoàn đủ cọc tại văn phòng; cán bộ xác nhận một chiều (BR-08). Hư hỏng tài sản xử lý ngoài hệ thống.
-14. *Muốn ở tiếp kỳ sau?* — Không có gia hạn: thanh lý rồi nộp đơn mới bằng MSSV cũ (tài khoản cũ được dùng lại).
-
-**Chỗ khó**
-15. *Màn nào khó nhất?* — Chỉ số điện nước. Đó là bảng lưới sửa trực tiếp nhiều phòng: phải giữ số đang gõ dở khi lưu một phần, khóa nút chốt khi còn thay đổi chưa lưu, và nhập Excel chỉ điền vào lưới chứ không lưu thẳng.
-16. *Bug đáng nhớ?* — Hai lỗi.
-    - Form Sửa sinh viên mở lần hai còn mang dữ liệu của sinh viên trước. Sửa bằng `resetFields()` trước khi đổ dữ liệu mới.
-    - Giờ thu tiền ghi theo UTC, nên thu trước 7 giờ sáng bị lùi một ngày. Sửa bằng giờ địa phương có múi giờ.
-17. *Làm sao biết mọi màn đều chạy?* — 377 bước kiểm thử tự động, gồm một bộ chạy trọn vòng đời qua 3 vai trò, cộng checklist bấm tay.
-
----
-
-## 15. Đọc thêm
-
-| Cần gì | Mở |
-|---|---|
-| Hợp đồng API v2 | `API.md` |
-| Mô tả đề tài (bản nộp) | `MO-TA-DE-TAI.md` |
-| Việc backend cần làm | `16-YEU-CAU-API-BACKEND.md` |
-| Checklist bấm thử | `15-CHECKLIST-NGHIEM-THU-FE.md` mục 24–35 |
-| Yêu cầu gốc v2 (SRS, schema) | repo backend: `docs/EDIT_DOCS_DAC_TA_YEU_CAU.md`, `docs/EDIT_DOCS_DATA_SCHEMA.md` |
-
----
-
-## Lịch sử phiên bản
-
-| Phiên bản | Ngày | Người | Nội dung |
-|---|---|---|---|
-| 2.0 | 10/11/2026 | FE Lead | Viết lại theo bản tinh gọn HaUI v2: 21 màn, 51 endpoint, 3 vai trò, quyết định D1–D5 |
-| 1.0 | 16/09/2026 | FE Lead | Bản đầu — 31 màn của v1 (giữ ở nhánh `backup/v1-full`) |
+### Câu 5: Hệ thống có khả năng mở rộng khi trường xây thêm tòa nhà mới hoặc mở rộng sang Cơ sở 2, Cơ sở 3 không?
+- **Trả lời:** Hệ thống được thiết kế hoàn toàn động (Dynamic Data-driven Architecture). Danh sách tòa nhà, số tầng, số phòng, sức chứa, hạng phòng đều được tải động từ API thông qua bảng `Building` và `Room`, không hề hardcode tên tòa A14 hay A15 trong mã nguồn giao diện. Khi mở rộng sang Cơ sở 2 hoặc xây thêm tòa mới, cán bộ chỉ cần vào giao diện Quản lý tòa nhà và Thêm phòng mới, hệ thống sẽ tự động cập nhật sơ đồ tầng và sơ đồ phòng ngay lập tức.
