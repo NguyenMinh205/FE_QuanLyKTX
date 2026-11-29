@@ -7,7 +7,7 @@
 
 > **Tóm tắt (12/11/2026):**
 > - **Backend nhóm đẩy bản cập nhật** `b8c6cc9` (nhánh `docs`). Bản này bỏ phần v1 nhưng **không theo `API.md`**: 11/51 endpoint FE gọi bị thiếu, phần còn lại khác đường dẫn hoặc dạng dữ liệu. Còn có lỗi thật (khóa giường, gắn nhầm tài khoản, lộ dữ liệu sinh viên). FE chạy với bản này thì sập ở mọi danh sách (`rawData.some is not a function`).
-> - **FE đã sửa lại BE theo `API.md`** trên nhánh **`fix/v2-api-contract`** của repo BE (commit `4f5bbf7`, **đã đẩy lên GitHub**, chưa gộp) — chờ nhóm BE xem (mục 6).
+> - **FE đã sửa lại BE theo `API.md`** trên nhánh **`fix/v2-api-contract`** của repo BE, **chưa đẩy lên** — chờ nhóm BE xem (mục 6).
 > - **Kết quả:** cả 51 endpoint khớp dạng dữ liệu với FE; trọn vòng đời một hồ sơ qua 3 vai trò chạy thông trên giao diện với BE thật (23/23 bước).
 > - **Việc của nhóm BE:** review nhánh `fix/v2-api-contract` (mục 6.4), rồi gộp. Các mục 1–5 dưới đây là danh sách yêu cầu gốc, giữ để đối chiếu.
 >
@@ -199,7 +199,7 @@ Mọi endpoint khác trả `403 MUST_CHANGE_PASSWORD` khi tài khoản còn cờ
 - **Lộ dữ liệu.** Sinh viên xem được hóa đơn và hợp đồng của người khác (không kiểm quyền sở hữu).
 - **Đổi giới tính phòng không có tác dụng.** Đổi giới tính phòng bị bỏ qua im lặng; đổi sức chứa thì sinh lại toàn bộ giường, xóa trạng thái bảo trì.
 
-### 6.2. Đã sửa trên nhánh `fix/v2-api-contract` (repo BE, commit `4f5bbf7`)
+### 6.2. Đã sửa trên nhánh `fix/v2-api-contract` (repo BE, chưa đẩy)
 
 - **Tầng route / service** của 8 module viết lại theo `API.md` v2.7. Dạng dữ liệu trả ra gom một chỗ ở `src/shared/views.js` (StudentRef, RoomRef, Contract, Invoice, Payment).
 - **Hạ tầng giữ nguyên:** xác thực JWT, envelope, error-handler. Phần sửa thêm:
@@ -239,7 +239,7 @@ Mọi endpoint khác trả `403 MUST_CHANGE_PASSWORD` khi tài khoản còn cờ
 
 ### 6.4. Nhóm BE cần làm
 
-1. Review nhánh `fix/v2-api-contract` (đã có trên GitHub) rồi gộp vào nhánh nhóm đang làm (`docs`). Thay đổi lớn nhất: `src/shared/views.js`, `contracts/contract.service.js`, `fees/fee.service.js`, `scripts/seed.js`.
+1. Review nhánh `fix/v2-api-contract` (nhánh này chưa có trên remote — FE Lead đẩy khi nhóm sẵn sàng). Thay đổi lớn nhất: `src/shared/views.js`, `contracts/contract.service.js`, `fees/fee.service.js`, `scripts/seed.js`.
 2. Quyết có giữ Redis cache không. Nếu giữ thì phải xóa cache ở MỌI chỗ ghi.
 3. Thêm dịch vụ gửi email (gửi tài khoản khi duyệt đơn), rồi trả `emailSent: true`.
 4. Điền tài khoản nhận tiền thật cho VietQR: `.env` → `VIETQR_BANK_BIN`, `VIETQR_ACCOUNT_NUMBER`, `VIETQR_ACCOUNT_NAME`.

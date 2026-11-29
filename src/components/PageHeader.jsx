@@ -1,59 +1,30 @@
 import { Typography, Space, Breadcrumb } from 'antd';
-import { HomeOutlined } from '@ant-design/icons';
 
-const { Text } = Typography;
+const { Title, Text } = Typography;
 
-/**
- * Breadcrumb + tiêu đề trang + mô tả + vùng nút hành động bên phải.
- * Phong cách Modern SaaS: typography phân tầng rõ nét, spacing thoáng mắt.
- * @example <PageHeader breadcrumb={['Cơ sở vật chất', 'Phòng']} title="Quản lý phòng" extra={<Button />} />
- */
+/** Tiêu đề trang tối giản kiểu hệ thống vận hành chuyên nghiệp */
 export default function PageHeader({ title, description, extra, breadcrumb }) {
-  const breadcrumbItems = breadcrumb?.length > 0
-    ? [
-        {
-          title: (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <HomeOutlined style={{ fontSize: 12 }} />
-              <span>Trang chủ</span>
-            </span>
-          ),
-        },
-        ...breadcrumb.map((label) => ({ title: label })),
-      ]
-    : null;
-
   return (
-    <div className="page-fade-in" style={{ marginBottom: 24 }}>
-      {breadcrumbItems && (
+    <div style={{ marginBottom: 18 }}>
+      {breadcrumb?.length > 0 && (
         <Breadcrumb
-          style={{ marginBottom: 8, fontSize: 13 }}
-          items={breadcrumbItems}
+          style={{ marginBottom: 4, fontSize: 12 }}
+          items={['Trang chủ', ...breadcrumb].map((label) => ({ title: label }))}
         />
       )}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div style={{ minWidth: 0 }}>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: 24,
-              fontWeight: 700,
-              letterSpacing: '-0.025em',
-              color: 'var(--text-primary)',
-              lineHeight: 1.3,
-            }}
+          <Title
+            level={3}
+            style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.3, color: 'var(--ink)' }}
           >
             {title}
-          </h1>
+          </Title>
           {description && (
-            <div style={{ marginTop: 4 }}>
-              <Text type="secondary" style={{ fontSize: 13.5, lineHeight: 1.45 }}>
-                {description}
-              </Text>
-            </div>
+            <Text type="secondary" style={{ display: 'block', fontSize: 13.5, marginTop: 2 }}>{description}</Text>
           )}
         </div>
-        {extra && <Space wrap size={10} style={{ alignItems: 'center' }}>{extra}</Space>}
+        {extra && <Space wrap size={8}>{extra}</Space>}
       </div>
     </div>
   );

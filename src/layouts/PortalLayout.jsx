@@ -1,30 +1,31 @@
-import { Layout, Dropdown, Avatar, Menu, Grid, Typography, Tooltip } from 'antd';
+import { Layout, Dropdown, Grid, Typography, Tooltip } from 'antd';
 import {
   HomeOutlined, BankOutlined, DollarOutlined, ToolOutlined,
-  UserOutlined, LogoutOutlined, LockOutlined, ProfileOutlined, DownOutlined,
+  LogoutOutlined, LockOutlined, ProfileOutlined, DownOutlined,
 } from '@ant-design/icons';
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useApi } from '../hooks/useApi';
 import { portalApi } from '../features/portal/api/portal.api';
+import { APP_VERSION, SUPPORT_CONTACT } from '../constants/app';
 import BrandLogo from '../components/BrandLogo';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { roomLabelOf } from '../features/rooms/utils/roomStatus';
+import { initialsOf } from '../utils/formatter';
 import RoomInvoiceBell from '../features/portal/components/RoomInvoiceBell';
 
 const { Header, Content, Footer } = Layout;
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
-/** Menu chuẩn cổng sinh viên — hỗ trợ cả Phiếu yêu cầu SV (Báo hỏng, chuyển phòng, trả phòng) */
 const TABS = [
-  { key: '/portal/home',         icon: <HomeOutlined />,     label: 'Trang chủ',        short: 'Trang chủ' },
-  { key: '/portal/my-residence', icon: <BankOutlined />,     label: 'Chỗ ở & hợp đồng', short: 'Chỗ ở',   needsResidence: true },
-  { key: '/portal/my-invoices',  icon: <DollarOutlined />,   label: 'Hóa đơn',          short: 'Hóa đơn' },
-  { key: '/portal/requests',     icon: <ToolOutlined />,     label: 'Phiếu yêu cầu',    short: 'Yêu cầu', needsResidence: true },
+  { key: '/portal/home',         icon: <HomeOutlined />,   label: 'Trang chủ',  short: 'Trang chủ' },
+  { key: '/portal/my-residence', icon: <BankOutlined />,   label: 'Chỗ ở & HĐ', short: 'Chỗ ở',   needsContract: true },
+  { key: '/portal/my-invoices',  icon: <DollarOutlined />, label: 'Hóa đơn',    short: 'Hóa đơn' },
+  { key: '/portal/requests',     icon: <ToolOutlined />,   label: 'Yêu cầu',    short: 'Yêu cầu', needsActive: true },
 ];
-const NO_RESIDENCE_HINT = 'Mở sau khi bạn có chỗ ở tại ký túc xá';
 
+/** Cổng Sinh viên — Header dùng logo HaUI chính thức, Footer gọn đầy đủ thông tin hỗ trợ */
 export default function PortalLayout() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,12 +33,29 @@ export default function PortalLayout() {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
 
-  const { data: residence } = useApi(() => portalApi.getMyResidence(), [location.pathname === '/portal/home']);
-  const locked = residence?.hasResidence === false;
+  const canFetchPortal = !user?.mustChangePassword;
+  const { data: residence } = useApi(
+    () => (canFetchPortal ? portalApi.getMyResidence() : Promise.resolve({ data: { data: null } })),
+    [canFetchPortal, location.pathname],
+  );
+  const hasActive = residence?.hasResidence === true;
+  const hasAnyCurrent = hasActive || residence?.hasPendingPayment === true;
   const roomText = residence?.contract?.room ? `Phòng ${roomLabelOf(residence.contract.room)}` : null;
 
+  const isLocked = (tab) => {
+    if (tab.needsActive) return Boolean(residence && !hasActive);
+    if (tab.needsContract) return Boolean(residence && !hasAnyCurrent);
+    return false;
+  };
+
+  const lockHint = (tab) => (
+    tab.needsActive
+      ? 'Mở sau khi hoàn tất đóng phí và hợp đồng kích hoạt'
+      : 'Mở sau khi đơn đăng ký KTX được duyệt'
+  );
+
   const go = (tab) => {
-    if (tab.needsResidence && locked) return;
+    if (isLocked(tab)) return;
     navigate(tab.key);
   };
 
@@ -48,109 +66,156 @@ export default function PortalLayout() {
 
   return (
     <Layout style={{ minHeight: '100vh', background: 'var(--layout-bg)' }}>
-      <Header
-        className="glass-header"
-        style={{
-          padding: isMobile ? '0 16px' : '0 28px',
+      <Header style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 20,
+        background: '#FFFFFF',
+        padding: '0 20px',
+        height: 64,
+        lineHeight: 'normal',
+        borderBottom: '1px solid var(--line)',
+        boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
+      }}>
+        <div style={{
+          maxWidth: 1160,
+          margin: '0 auto',
+          height: '100%',
           display: 'flex',
           gap: 16,
-          height: 68,
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid var(--line)',
-          position: 'sticky',
-          top: 0,
-          zIndex: 20,
-          boxShadow: 'var(--shadow-xs)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', minWidth: 0 }} onClick={() => navigate('/portal/home')}>
-          <BrandLogo size={38} />
-          <div style={{ lineHeight: 1.25 }}>
-            <div style={{ fontWeight: 700, fontSize: 16, whiteSpace: 'nowrap', letterSpacing: '-0.015em', color: 'var(--text-primary)' }}>
-              KÝ TÚC XÁ HaUI
-            </div>
-            {!isMobile && (
-              <Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap', display: 'block' }}>
-                Cổng Dịch vụ & Tra cứu Sinh viên
-              </Text>
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 11, cursor: 'pointer', flexShrink: 0 }} onClick={() => navigate('/portal/home')}>
+            <BrandLogo height={isMobile ? 26 : 30} />
+            {screens.lg && (
+              <>
+                <span style={{ width: 1, height: 22, background: 'var(--line-strong)' }} />
+                <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--brand-deep)', whiteSpace: 'nowrap' }}>
+                  Cổng Sinh viên
+                </span>
+              </>
             )}
           </div>
-        </div>
 
-        {!isMobile && (
-          <Menu
-            mode="horizontal"
-            selectedKeys={[location.pathname]}
-            items={TABS.map((tab) => ({
-              key: tab.key,
-              icon: tab.icon,
-              disabled: tab.needsResidence && locked,
-              label: tab.needsResidence && locked ? <Tooltip title={NO_RESIDENCE_HINT}>{tab.label}</Tooltip> : tab.label,
-            }))}
-            onClick={({ key }) => go(TABS.find((t) => t.key === key))}
-            style={{
-              flex: 1,
-              justifyContent: 'center',
-              borderBottom: 'none',
-              background: 'transparent',
-              minWidth: 0,
-              lineHeight: '66px',
-              fontWeight: 500,
-              fontSize: 14.5,
-            }}
-          />
-        )}
+          {!isMobile && (
+            <nav aria-label="Điều hướng cổng sinh viên" style={{ display: 'flex', alignItems: 'center', gap: 4, height: '100%' }}>
+              {TABS.map((tab) => {
+                const active = location.pathname === tab.key;
+                const disabled = isLocked(tab);
+                const btn = (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => go(tab)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 7,
+                      height: '100%',
+                      padding: '0 14px',
+                      border: 'none',
+                      borderBottom: `2px solid ${active ? 'var(--brand)' : 'transparent'}`,
+                      marginBottom: -1,
+                      cursor: disabled ? 'not-allowed' : 'pointer',
+                      fontFamily: 'inherit',
+                      fontSize: 13.5,
+                      fontWeight: active ? 600 : 500,
+                      whiteSpace: 'nowrap',
+                      color: active ? 'var(--brand-hover)' : 'var(--text-secondary)',
+                      background: 'transparent',
+                      opacity: disabled ? 0.42 : 1,
+                    }}
+                  >
+                    <span>{tab.label}</span>
+                  </button>
+                );
+                return disabled ? <Tooltip key={tab.key} title={lockHint(tab)}>{btn}</Tooltip> : btn;
+              })}
+            </nav>
+          )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          {residence?.hasResidence && <RoomInvoiceBell refreshKey={location.pathname} />}
-          <Dropdown
-            trigger={['hover', 'click']}
-            menu={{ items: [
-              { key: 'profile', icon: <ProfileOutlined />, label: 'Hồ sơ sinh viên', onClick: () => navigate('/portal/profile') },
-              { key: 'password', icon: <LockOutlined />, label: 'Đổi mật khẩu', onClick: () => navigate('/portal/change-password') },
-              { type: 'divider' },
-              { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất', danger: true, onClick: handleLogout },
-            ] }}
-          >
-            <button type="button" aria-label="Tài khoản" className="admin-user-chip">
-              <Avatar
-                size={32}
-                style={{ background: 'var(--brand)', color: '#fff', fontWeight: 600 }}
-                icon={<UserOutlined />}
-              />
-              {!isMobile && (
-                <div style={{ lineHeight: 1.25, textAlign: 'left' }}>
-                  <div style={{ whiteSpace: 'nowrap', fontWeight: 600, fontSize: 13, color: 'var(--text-primary)' }}>
-                    {user?.fullName}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            {canFetchPortal && <RoomInvoiceBell refreshKey={location.pathname} />}
+            <Dropdown
+              trigger={['hover', 'click']}
+              menu={{
+                items: [
+                  { key: 'profile', icon: <ProfileOutlined />, label: 'Hồ sơ cá nhân', onClick: () => navigate('/portal/profile') },
+                  { key: 'password', icon: <LockOutlined />, label: 'Đổi mật khẩu', onClick: () => navigate('/portal/change-password') },
+                  { type: 'divider' },
+                  { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất', danger: true, onClick: handleLogout },
+                ],
+              }}
+            >
+              <button
+                type="button"
+                aria-label="Tài khoản"
+                style={{
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 9,
+                  background: 'none', border: 'none', padding: 0, fontFamily: 'inherit', color: 'inherit', textAlign: 'left',
+                }}
+              >
+                <span className="haui-avatar-box">
+                  {initialsOf(user?.fullName)}
+                </span>
+                {screens.lg && (
+                  <div style={{ lineHeight: 1.25 }}>
+                    <div style={{ whiteSpace: 'nowrap', fontWeight: 600, fontSize: 13.5, color: 'var(--ink)' }}>{user?.fullName}</div>
+                    <Text type="secondary" className={roomText ? 'mono' : undefined} style={{ fontSize: 11.5 }}>
+                      {roomText ?? (residence?.hasPendingPayment ? 'Chờ đóng phí' : 'Cựu nội trú / Chưa xếp phòng')}
+                    </Text>
                   </div>
-                  <Text type="secondary" style={{ fontSize: 11, display: 'block' }}>
-                    {roomText ?? (locked ? 'Chưa có chỗ ở' : 'Sinh viên')}
-                  </Text>
-                </div>
-              )}
-              <DownOutlined style={{ fontSize: 10, color: 'var(--text-tertiary)', marginLeft: 4 }} />
-            </button>
-          </Dropdown>
+                )}
+                {screens.lg && <DownOutlined style={{ fontSize: 10, color: 'var(--text-tertiary)' }} />}
+              </button>
+            </Dropdown>
+          </div>
         </div>
       </Header>
 
-      <Content style={{ padding: isMobile ? '16px 16px 84px' : '28px 24px 56px' }}>
-        <div style={{ maxWidth: 1220, margin: '0 auto' }}>
+      <Content style={{ flex: 1, padding: isMobile ? 12 : '24px 20px 40px', paddingBottom: isMobile ? 76 : 40 }}>
+        <div style={{ maxWidth: 1160, margin: '0 auto' }}>
           <ErrorBoundary key={location.pathname}><Outlet /></ErrorBoundary>
         </div>
       </Content>
 
+      {!isMobile && (
+        <Footer style={{ background: '#FFFFFF', borderTop: '1px solid var(--line)', padding: '18px 20px' }}>
+          <div style={{
+            maxWidth: 1160,
+            margin: '0 auto',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 12,
+            fontSize: 12.5,
+            color: 'var(--text-secondary)',
+          }}>
+            <div>
+              <Text strong style={{ fontSize: 12.5 }}>Trung tâm Hỗ trợ sinh viên HaUI</Text>
+              <span style={{ marginLeft: 10 }}>Hotline <span className="mono">{SUPPORT_CONTACT.hotline}</span> · {SUPPORT_CONTACT.workingHours}</span>
+            </div>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+              <Link to="/" style={{ color: 'var(--text-secondary)' }}>Thông tin &amp; Bảng giá</Link>
+              <Link to="/portal/profile" style={{ color: 'var(--text-secondary)' }}>Hồ sơ cá nhân</Link>
+              <span className="mono" style={{ color: 'var(--text-tertiary)' }}>{APP_VERSION}</span>
+            </div>
+          </div>
+        </Footer>
+      )}
+
       {isMobile && (
         <Footer style={{
-          position: 'fixed', bottom: 0, left: 0, right: 0, padding: '4px 8px',
-          background: 'rgba(255, 255, 255, 0.92)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
-          borderTop: '1px solid var(--line)', zIndex: 30, boxShadow: '0 -2px 12px rgba(15, 23, 42, 0.05)',
+          position: 'fixed', bottom: 0, left: 0, right: 0, padding: 0,
+          background: '#FFFFFF', borderTop: '1px solid var(--line)', zIndex: 20,
         }}>
-          <div style={{ display: 'flex', gap: 6 }}>
+          <div style={{ display: 'flex' }}>
             {TABS.map((tab) => {
               const active = location.pathname === tab.key;
-              const disabled = tab.needsResidence && locked;
+              const disabled = isLocked(tab);
               return (
                 <button
                   type="button"
@@ -159,23 +224,13 @@ export default function PortalLayout() {
                   disabled={disabled}
                   aria-current={active ? 'page' : undefined}
                   style={{
-                    flex: 1,
-                    textAlign: 'center',
-                    padding: '8px 0 6px',
-                    cursor: disabled ? 'not-allowed' : 'pointer',
-                    fontSize: 11,
-                    fontWeight: active ? 600 : 500,
-                    color: active ? 'var(--brand)' : 'var(--text-tertiary)',
-                    opacity: disabled ? 0.35 : 1,
-                    background: active ? 'var(--brand-soft)' : 'none',
-                    borderRadius: 10,
-                    border: 'none',
-                    font: 'inherit',
-                    transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
+                    flex: 1, textAlign: 'center', padding: '8px 0', cursor: disabled ? 'not-allowed' : 'pointer', fontSize: 11,
+                    color: active ? 'var(--brand-hover)' : 'var(--text-tertiary)', fontWeight: active ? 600 : 400,
+                    opacity: disabled ? 0.4 : 1, background: 'none', border: 'none', fontFamily: 'inherit',
                   }}
                 >
-                  <div style={{ fontSize: 18, marginBottom: 2 }}>{tab.icon}</div>
-                  <span>{tab.short}</span>
+                  <div style={{ fontSize: 17 }}>{tab.icon}</div>
+                  {tab.short}
                 </button>
               );
             })}

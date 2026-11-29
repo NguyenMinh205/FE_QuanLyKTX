@@ -17,15 +17,9 @@ const { Text } = Typography;
 
 function Section({ icon, title, children }) {
   return (
-    <div style={{ marginBottom: 24 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--line-soft)' }}>
-        <div style={{
-          width: 30, height: 30, borderRadius: 8, background: 'var(--brand-soft)',
-          color: 'var(--brand)', display: 'grid', placeItems: 'center', fontSize: 15,
-        }}>
-          {icon}
-        </div>
-        <Text strong style={{ fontSize: 15, color: 'var(--text-primary)' }}>{title}</Text>
+    <div style={{ marginBottom: 22 }}>
+      <div style={{ marginBottom: 8, paddingBottom: 6, borderBottom: '1px solid var(--line)' }}>
+        <Text strong style={{ fontSize: 15 }}>{icon} {title}</Text>
       </div>
       {children}
     </div>
@@ -33,11 +27,9 @@ function Section({ icon, title, children }) {
 }
 
 const Row = ({ label, children }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '7px 0' }}>
-    <Text type="secondary" style={{ flexShrink: 0, fontSize: 13 }}>{label}</Text>
-    <div style={{ textAlign: 'right', minWidth: 0, wordBreak: 'break-word', fontSize: 13 }}>
-      {children ?? <Text type="secondary">—</Text>}
-    </div>
+  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '6px 0' }}>
+    <Text type="secondary" style={{ flexShrink: 0 }}>{label}</Text>
+    <div style={{ textAlign: 'right', minWidth: 0, wordBreak: 'break-word' }}>{children ?? <Text type="secondary">—</Text>}</div>
   </div>
 );
 
@@ -68,7 +60,7 @@ export default function StudentDetailDrawer({
       destroyOnHidden
       title={ready ? (
         <Space size={8} wrap>
-          <span style={{ fontWeight: 700, fontSize: 16 }}>{s.fullName}</span>
+          <span>{s.fullName}</span>
           {s.status === 'inactive' && <Tag style={{ margin: 0 }}>Đã vô hiệu hóa</Tag>}
           <Tag color={s.hasAccount ? 'success' : 'default'} style={{ margin: 0 }}>{s.hasAccount ? 'Có tài khoản' : 'Chưa có tài khoản'}</Tag>
         </Space>
@@ -92,8 +84,8 @@ export default function StudentDetailDrawer({
       {!error && !ready && <Skeleton active paragraph={{ rows: 10 }} />}
       {!error && ready && (
         <>
-          <Section icon={<IdcardOutlined />} title="Hồ sơ cá nhân">
-            <Row label="Mã sinh viên"><Text strong style={{ color: 'var(--brand)' }}>{s.studentCode}</Text></Row>
+          <Section icon={<IdcardOutlined style={{ color: 'var(--brand)' }} />} title="Hồ sơ">
+            <Row label="Mã sinh viên"><Text strong>{s.studentCode}</Text></Row>
             <Row label="Giới tính">{GENDER[s.gender]?.label}</Row>
             <Row label="Ngày sinh">{s.dob ? formatDate(s.dob) : null}</Row>
             <Row label="Số CCCD">{s.citizenId || null}</Row>
@@ -109,7 +101,7 @@ export default function StudentDetailDrawer({
             </Row>
           </Section>
 
-          <Section icon={<HomeOutlined />} title="Chỗ ở hiện tại">
+          <Section icon={<HomeOutlined style={{ color: 'var(--brand)' }} />} title="Chỗ ở hiện tại">
             {c ? (
               <>
                 <Row label="Chỗ ở"><Text strong>{c.room?.buildingName} · {residenceTextOf(s.residence) ?? placeTextOf(c)}</Text></Row>
@@ -121,22 +113,22 @@ export default function StudentDetailDrawer({
             ) : <Text type="secondary">Không ở ký túc xá</Text>}
           </Section>
 
-          <Section icon={<FileTextOutlined />} title={`Hóa đơn chưa trả · ${formatCurrency(s.totalDebt)}`}>
+          <Section icon={<FileTextOutlined style={{ color: 'var(--brand)' }} />} title={`Hóa đơn chưa trả · ${formatCurrency(s.totalDebt)}`}>
             {s.unpaidInvoices.length === 0 ? <Text type="secondary">Không còn hóa đơn cá nhân nào chưa trả</Text> : s.unpaidInvoices.map((i) => (
-              <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--line-soft)' }}>
+              <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '1px solid var(--line)' }}>
                 <div style={{ minWidth: 0 }}>
-                  <Link to={`/admin/invoices/${i.id}`} style={{ fontWeight: 500 }}>{i.invoiceCode}</Link>
+                  <Link to={`/admin/invoices/${i.id}`}>{i.invoiceCode}</Link>
                   <div><Text type="secondary" style={{ fontSize: 12 }}>{INVOICE_TYPE[i.type]?.label} · hạn {formatDate(i.dueDate)}</Text></div>
                 </div>
-                <Text strong style={{ color: 'var(--danger-text)', whiteSpace: 'nowrap' }}>{formatCurrency(i.amount)}</Text>
+                <Text strong style={{ color: '#CF1322', whiteSpace: 'nowrap' }}>{formatCurrency(i.amount)}</Text>
               </div>
             ))}
-            <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 8 }}>Hóa đơn điện nước thuộc cả phòng, xem ở màn Hóa đơn.</Text>
+            <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 6 }}>Hóa đơn điện nước thuộc cả phòng, xem ở màn Hóa đơn.</Text>
           </Section>
 
-          <Section icon={<HistoryOutlined />} title={`Lịch sử đơn và hợp đồng (${s.contracts.length})`}>
+          <Section icon={<HistoryOutlined style={{ color: 'var(--brand)' }} />} title={`Lịch sử đơn và hợp đồng (${s.contracts.length})`}>
             {s.contracts.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa nộp đơn lần nào" /> : s.contracts.map((x) => (
-              <div key={x.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--line-soft)' }}>
+              <div key={x.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '1px solid var(--line)' }}>
                 <div style={{ minWidth: 0 }}>
                   <Text strong>{x.contractCode}</Text> <Text type="secondary">· {placeTextOf(x)}</Text>
                   <div><Text type="secondary" style={{ fontSize: 12 }}>{x.startDate ? `${formatDate(x.startDate)} → ${formatDate(x.endDate)}` : `Nộp ${formatDate(x.createdAt)}`}</Text></div>

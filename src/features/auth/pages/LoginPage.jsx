@@ -1,46 +1,60 @@
 import { useState } from 'react';
-import { Form, Input, Button, Typography, Alert, Checkbox, Popover, Collapse, Grid, App } from 'antd';
-import {
-  UserOutlined, LockOutlined, InfoCircleOutlined, FormOutlined,
-  TeamOutlined, BankOutlined, KeyOutlined,
-} from '@ant-design/icons';
+import { Form, Input, Button, Typography, Alert, Checkbox, Popover, Divider, Grid, App } from 'antd';
+import { UserOutlined, LockOutlined, KeyOutlined, ArrowRightOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { getErrorCode, getErrorMessage, getFieldErrors } from '../../../lib/axiosClient';
-import { USE_MOCK } from '../../../lib/env';
 import { safeRedirectPath } from '../../../routes/paths';
 import { APP_VERSION, SUPPORT_CONTACT } from '../../../constants/app';
 import BrandLogo from '../../../components/BrandLogo';
 
-const { Text } = Typography;
+const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
 
-/**
- * Tài khoản thử — CHỈ hiện khi chạy dev. Một bộ cho cả hai chế độ: dữ liệu giả (src/mocks) và seed của backend
- * (BE `src/scripts/seed.js` dựng đúng các tài khoản và tình huống này). ⚠️ Đổi ở một bên thì đổi cả bên kia.
- */
-const DEMO_ACCOUNTS = [
-  ['Quản trị', 'admin@dorm.local', 'Admin@123'],
-  ['Nhân viên', 'staff@dorm.local', 'Staff@123'],
-  ['SV đang ở', 'sv001@dorm.local', 'Student@123'],
-  ['SV chưa có chỗ', 'sv002@dorm.local', 'Student@123'],
-  ['SV sắp hết hạn hợp đồng', 'sv004@dorm.local', 'Student@123'],
-  ['SV bị từ chối đơn', 'sv005@dorm.local', 'Student@123'],
-  ['SV có đơn chờ duyệt', 'sv006@dorm.local', 'Student@123'],
-  ['SV từng ở, có lịch sử', 'sv007@dorm.local', 'Student@123'],
-  ['SV vừa được cấp tài khoản (MSSV)', '2021600005', '2021600005'],
-  ['Mật khẩu tạm (buộc đổi)', 'doimk@dorm.local', 'Tam@12345'],
+const STUDENT_DEMO = [
+  ['SV đang ở (A14-101 · nợ ĐN)', 'sv001@dorm.local', 'Student@123'],
+  ['SV sạch nợ (A15-101)', 'sv002@dorm.local', 'Student@123'],
+  ['Cựu SV đã hoàn cọc (đăng ký lại)', 'sv003@dorm.local', 'Student@123'],
+  ['SV chờ đóng phí (A14-301 · VietQR Test)', 'sv004@dorm.local', 'Student@123'],
+  ['SV quá hạn phí (A15-403)', 'sv005@dorm.local', 'Student@123'],
+  ['SV đổi MK lần đầu', '2026600051', '2026600051'],
 ];
 
-const SupportInfo = () => (
-  <Text type="secondary" style={{ fontSize: 13 }}>
-    <Text strong>Hỗ trợ kỹ thuật:</Text> {SUPPORT_CONTACT.office} · Hotline:{' '}
-    <Text strong>{SUPPORT_CONTACT.hotline}</Text>
-  </Text>
+const ADMIN_DEMO = [
+  ['Admin (Hệ thống)', 'admin@dorm.local', 'Admin@123'],
+  ['Manager (Trưởng ban KTX)', 'manager@dorm.local', 'Manager@123'],
+  ['Staff (Cán bộ KTX)', 'staff@dorm.local', 'Staff@123'],
+  ['Staff đổi MK lần đầu', 'doimk@dorm.local', 'Tam@12345'],
+];
+
+const STUDENT_POINTS = [
+  'Theo dõi hợp đồng nội trú, số phòng và bạn cùng phòng',
+  'Thanh toán tiền phòng & hóa đơn điện nước nhanh qua VietQR',
+  'Mở mã QR Check-in nhận phòng và gửi yêu cầu sửa chữa trực tuyến',
+];
+
+const ADMIN_POINTS = [
+  'Phân quyền chặt chẽ Admin, Trưởng ban KTX và Cán bộ quản sinh',
+  'Hệ thống tự động xếp phòng từ tầng thấp lên cao ngay khi SV đăng ký',
+  'Quản lý quỹ phòng Cơ sở 1 (A14, A15), đối soát thu chi và hoàn cọc minh bạch',
+];
+
+const SupportPopoverContent = () => (
+  <div style={{ maxWidth: 280, fontSize: 13 }}>
+    <Text strong style={{ display: 'block' }}>Hỗ trợ KTX HaUI</Text>
+    <Text type="secondary" style={{ display: 'block', marginTop: 4 }}>{SUPPORT_CONTACT.office}</Text>
+    <div style={{ marginTop: 6 }}>Hotline: <Text strong className="mono">{SUPPORT_CONTACT.hotline}</Text></div>
+    <Text type="secondary" style={{ fontSize: 12 }}>{SUPPORT_CONTACT.workingHours}</Text>
+  </div>
 );
 
-/** SCR-01 Đăng nhập */
-export default function LoginPage() {
+/**
+ * 2 Cổng Đăng nhập tách biệt hoàn toàn:
+ *  - `/login` (`portal="student"`): Nền xanh nhẹ HaUI (#EFF6FF) sáng sang, dùng logo chính thức nguyên màu
+ *  - `/admin/login` (`portal="admin"`): Nền slate nội bộ (#0F172A) tách biệt tuyệt đối
+ */
+export default function LoginPage({ portal = 'student' }) {
+  const isAdmin = portal === 'admin';
   const location = useLocation();
   const { login, isAuthenticated, user } = useAuth();
   const { message } = App.useApp();
@@ -48,18 +62,21 @@ export default function LoginPage() {
   const screens = useBreakpoint();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [demoOpen, setDemoOpen] = useState(false);
   const navigate = useNavigate();
 
-  // Đã đăng nhập (kể cả ngay sau khi bấm nút) → về trang cũ nếu cùng khu vực, không thì về trang chủ theo vai trò.
   if (isAuthenticated) {
     return <Navigate to={safeRedirectPath(user.role, location.state?.from)} replace />;
   }
+
+  const demoList = isAdmin ? ADMIN_DEMO : STUDENT_DEMO;
+  const highlights = isAdmin ? ADMIN_POINTS : STUDENT_POINTS;
 
   const handleSubmit = async ({ identifier, password, remember }) => {
     setLoading(true);
     setError(null);
     try {
-      const loggedIn = await login(identifier.trim(), password, remember);
+      const loggedIn = await login(identifier.trim(), password, remember, portal);
       if (loggedIn.mustChangePassword) message.warning('Vui lòng đổi mật khẩu để tiếp tục');
       else message.success('Đăng nhập thành công');
     } catch (err) {
@@ -71,6 +88,7 @@ export default function LoginPage() {
         setError({
           message: getErrorMessage(err, 'Đăng nhập thất bại, vui lòng thử lại'),
           locked: code === 'ACCOUNT_LOCKED',
+          wrongPortal: code === 'WRONG_LOGIN_PORTAL',
         });
       }
     } finally {
@@ -78,256 +96,209 @@ export default function LoginPage() {
     }
   };
 
-  return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: '#F8FAFC' }}>
-      {/* ---------- Nửa trái: nhận diện thương hiệu + các phân hệ nghiệp vụ ---------- */}
-      {screens.md && (
-        <div style={{
-          flex: 1,
-          background: 'radial-gradient(circle at 20% 20%, #1A73E8 0%, #0E4FB0 55%, #082E6E 100%)',
-          color: '#fff',
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          padding: '64px 64px',
-          overflow: 'hidden',
-        }}>
-          {/* Họa tiết trang trí ambient tinh tế */}
-          <div style={{
-            position: 'absolute', top: -120, right: -120, width: 360, height: 360,
-            borderRadius: '50%', background: 'rgba(255,255,255,0.04)', pointerEvents: 'none',
-          }} />
-          <div style={{
-            position: 'absolute', bottom: -80, left: -80, width: 280, height: 280,
-            borderRadius: '50%', background: 'rgba(255,255,255,0.03)', pointerEvents: 'none',
-          }} />
+  const switchPath = isAdmin ? '/login' : '/admin/login';
+  const switchLabel = isAdmin ? 'Sang Cổng Sinh viên' : 'Sang Cổng Ban quản lý';
 
-          <div style={{ maxWidth: 460, position: 'relative', zIndex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <BrandLogo size={56} variant="glass" />
-              <div>
-                <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.2, letterSpacing: '-0.02em' }}>Ký túc xá HaUI</div>
-                <div style={{ fontSize: 15, marginTop: 4, opacity: 0.95 }}>Trường Đại học Công nghiệp Hà Nội</div>
-              </div>
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', background: '#FFFFFF' }}>
+      {screens.md && (
+        <div
+          style={{
+            flex: '0 0 46%',
+            backgroundColor: isAdmin ? '#0F172A' : '#EFF6FF',
+            color: isAdmin ? '#FFFFFF' : '#0F172A',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            padding: '42px 50px',
+            borderRight: `1px solid ${isAdmin ? '#1E293B' : '#DBEAFE'}`,
+          }}
+        >
+          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', width: 'fit-content' }}>
+            <BrandLogo height={34} onDark={isAdmin} />
+          </Link>
+
+          <div style={{ maxWidth: 430 }}>
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 7,
+              padding: '4px 10px',
+              borderRadius: 6,
+              background: isAdmin ? 'rgba(59, 130, 246, 0.16)' : '#FFFFFF',
+              border: `1px solid ${isAdmin ? 'rgba(96, 165, 250, 0.35)' : '#BFDBFE'}`,
+              fontSize: 11.5,
+              fontWeight: 600,
+              letterSpacing: '0.05em',
+              textTransform: 'uppercase',
+              color: isAdmin ? '#93C5FD' : '#1D4ED8',
+              marginBottom: 16,
+            }}>
+              {isAdmin ? 'Hệ thống quản trị nội bộ' : 'Cổng dịch vụ sinh viên nội trú'}
             </div>
 
-            <div style={{ display: 'grid', gap: 16, marginTop: 40 }}>
-              {[
-                { head: 'Sinh viên', icon: <TeamOutlined />, text: 'Đăng ký ở ký túc xá, tra cứu đơn, xem hợp đồng và hóa đơn, nộp tiền bằng mã VietQR.' },
-                { head: 'Cán bộ', icon: <BankOutlined />, text: 'Duyệt đơn và xếp giường, chốt điện nước theo phòng, thu tiền, theo dõi lấp đầy.' },
-                { head: 'Tài khoản', icon: <KeyOutlined />, text: 'Cấp khi đơn được duyệt. Đăng nhập lần đầu bằng mã sinh viên và đổi mật khẩu.' },
-              ].map(({ head, icon, text }) => (
+            <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.3, marginBottom: 14 }}>
+              {isAdmin
+                ? 'Vận hành & điều phối Ký túc xá Cơ sở 1 (A14, A15)'
+                : 'Quản lý chỗ ở, thanh toán VietQR và thủ tục trực tuyến'}
+            </div>
+
+            <div style={{ display: 'grid', gap: 10, marginTop: 20 }}>
+              {highlights.map((item) => (
                 <div
-                  key={head}
+                  key={item}
                   style={{
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    backdropFilter: 'blur(12px)',
-                    border: '1px solid rgba(255, 255, 255, 0.16)',
-                    borderRadius: 12,
-                    padding: '16px 20px',
                     display: 'flex',
-                    gap: 14,
                     alignItems: 'flex-start',
+                    gap: 10,
+                    padding: '10px 14px',
+                    borderRadius: 8,
+                    background: isAdmin ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
+                    border: `1px solid ${isAdmin ? 'rgba(255, 255, 255, 0.09)' : '#DCE7F7'}`,
+                    fontSize: 13.5,
+                    lineHeight: 1.5,
+                    color: isAdmin ? '#E2E8F0' : '#334155',
                   }}
                 >
-                  <div style={{
-                    width: 32, height: 32, borderRadius: 8, background: 'rgba(255, 255, 255, 0.18)',
-                    display: 'grid', placeItems: 'center', flexShrink: 0, fontSize: 16, marginTop: 2,
-                  }}>
-                    {icon}
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 2 }}>{head}</div>
-                    <div style={{ fontSize: 13, lineHeight: 1.55, opacity: 0.95 }}>{text}</div>
-                  </div>
+                  <CheckCircleOutlined style={{ color: isAdmin ? '#60A5FA' : '#2563EB', marginTop: 3, flexShrink: 0 }} />
+                  <span>{item}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div style={{ position: 'absolute', bottom: 28, left: 64, right: 64, fontSize: 12, opacity: 0.85 }}>
-            © {new Date().getFullYear()} Ký túc xá Đại học Công nghiệp Hà Nội · Phiên bản {APP_VERSION}
+          <div style={{
+            fontSize: 12,
+            color: isAdmin ? '#94A3B8' : '#64748B',
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: 12,
+            paddingTop: 16,
+            borderTop: `1px solid ${isAdmin ? 'rgba(255,255,255,0.1)' : '#DBEAFE'}`,
+          }}>
+            <span>© {new Date().getFullYear()} Trung tâm Hỗ trợ sinh viên HaUI</span>
+            <span className="mono">{APP_VERSION}</span>
           </div>
         </div>
       )}
 
-      {/* ---------- Nửa phải: biểu mẫu đăng nhập ---------- */}
-      <div style={{
-        flex: 1,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: screens.md ? '48px 36px' : '32px 20px',
-        background: '#FFFFFF',
-      }}>
-        <div className="page-fade-in" style={{ width: '100%', maxWidth: 420 }}>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '36px 24px', background: '#FFFFFF' }}>
+        <div style={{ width: '100%', maxWidth: 390 }}>
           {!screens.md && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
-              <BrandLogo size={40} />
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.2 }}>KÝ TÚC XÁ HaUI</div>
-                <Text type="secondary" style={{ fontSize: 12 }}>Đại học Công nghiệp Hà Nội</Text>
-              </div>
+            <div style={{ marginBottom: 24 }}>
+              <Link to="/"><BrandLogo height={32} /></Link>
             </div>
           )}
 
-          <div>
-            <h1 style={{
-              margin: 0,
-              fontSize: 26,
-              fontWeight: 700,
-              letterSpacing: '-0.02em',
-              color: 'var(--text-primary)',
-              lineHeight: 1.3,
-            }}>
-              Đăng nhập
-            </h1>
-            <Text type="secondary" style={{ fontSize: 14, display: 'block', marginTop: 4 }}>
-              Sinh viên dùng mã sinh viên, cán bộ dùng email
-            </Text>
-          </div>
+          <Title level={2} style={{ margin: '0 0 6px', fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>
+            {isAdmin ? 'Đăng nhập Ban quản lý' : 'Đăng nhập Sinh viên'}
+          </Title>
+          <Text type="secondary" style={{ fontSize: 13.5 }}>
+            {isAdmin
+              ? 'Dành cho Quản trị viên, Trưởng ban KTX và Cán bộ trực tòa.'
+              : 'Dùng mã sinh viên (10 chữ số) hoặc email đã đăng ký KTX (TK = MK = MSSV).'}
+          </Text>
 
           {error && (
             <Alert
-              type="error"
-              showIcon
-              style={{ marginTop: 20 }}
+              type="error" showIcon style={{ marginTop: 18 }}
               title={error.message}
               description={error.locked ? `Liên hệ ${SUPPORT_CONTACT.office} để được mở khóa.` : undefined}
+              action={error.wrongPortal && (
+                <Button size="small" onClick={() => navigate(switchPath)}>{switchLabel}</Button>
+              )}
             />
           )}
 
           <Form
-            form={form}
-            layout="vertical"
-            size="large"
-            initialValues={{ remember: true }}
-            onFinish={handleSubmit}
-            onValuesChange={() => error && setError(null)}
-            style={{ marginTop: 24 }}
+            form={form} layout="vertical" size="large" initialValues={{ identifier: '', password: '', remember: true }}
+            onFinish={handleSubmit} onValuesChange={() => error && setError(null)}
+            autoComplete="off"
+            style={{ marginTop: 22 }}
           >
             <Form.Item
               name="identifier"
-              label="Email hoặc mã sinh viên"
-              rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập email hoặc mã sinh viên' }]}
+              label={isAdmin ? 'Email cán bộ' : 'Mã sinh viên hoặc Email'}
+              rules={[{ required: true, whitespace: true, message: isAdmin ? 'Vui lòng nhập email cán bộ' : 'Vui lòng nhập MSSV hoặc email' }]}
             >
               <Input
-                prefix={<UserOutlined style={{ color: 'var(--text-tertiary)', marginRight: 4 }} />}
-                placeholder="VD: 2021601234 hoặc admin@dorm.local"
-                autoComplete="username"
+                prefix={<UserOutlined style={{ color: 'var(--text-tertiary)' }} />}
+                placeholder={isAdmin ? 'manager@dorm.local' : '2024600001 hoặc sv001@dorm.local'}
+                autoComplete="off"
                 autoFocus
               />
             </Form.Item>
 
-            <Form.Item
-              name="password"
-              label="Mật khẩu"
-              rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
-            >
-              <Input.Password
-                prefix={<LockOutlined style={{ color: 'var(--text-tertiary)', marginRight: 4 }} />}
-                placeholder="••••••••"
-                autoComplete="current-password"
-              />
+            <Form.Item name="password" label="Mật khẩu" rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}>
+              <Input.Password prefix={<LockOutlined style={{ color: 'var(--text-tertiary)' }} />} placeholder="Nhập mật khẩu" autoComplete="new-password" />
             </Form.Item>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
               <Form.Item name="remember" valuePropName="checked" noStyle>
-                <Checkbox style={{ fontSize: 13 }}>Ghi nhớ đăng nhập</Checkbox>
+                <Checkbox>Ghi nhớ đăng nhập</Checkbox>
               </Form.Item>
-              <Popover trigger="click" placement="bottomRight" content={<div style={{ maxWidth: 280 }}><SupportInfo /></div>}>
+              <Popover trigger="click" placement="bottomRight" content={<SupportPopoverContent />}>
                 <a style={{ fontSize: 13 }}>Cần trợ giúp?</a>
               </Popover>
             </div>
 
-            <Button type="primary" htmlType="submit" block size="large" loading={loading} style={{ height: 44, fontSize: 15 }}>
-              Đăng nhập
+            <Button type="primary" htmlType="submit" block loading={loading}>
+              {isAdmin ? 'Đăng nhập Quản trị' : 'Đăng nhập Cổng Sinh viên'}
             </Button>
           </Form>
 
-          {/* Sinh viên chưa có tài khoản nộp đơn ở cổng công khai */}
-          <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
-            <Button
-              block
-              size="large"
-              icon={<FormOutlined style={{ color: 'var(--brand)' }} />}
-              onClick={() => navigate('/apply')}
-              style={{ height: 42, fontSize: 14 }}
-            >
-              Đăng ký ở ký túc xá (nộp đơn)
-            </Button>
-            <Text type="secondary" style={{ textAlign: 'center', fontSize: 13 }}>
-              Đã nộp đơn? <Link to="/apply/status">Tra cứu tiến độ</Link>
-            </Text>
-          </div>
-
-          <div style={{ textAlign: 'center', marginTop: 16 }}>
-            <Text type="secondary" style={{ fontSize: 12 }}>Quên mật khẩu? Liên hệ ban quản lý ký túc xá.</Text>
-          </div>
-
-          <div style={{
-            marginTop: 24, padding: '12px 16px', borderRadius: 10, background: '#F8FAFC', border: '1px solid var(--line)',
-            display: 'flex', gap: 10, alignItems: 'flex-start',
-          }}>
-            <InfoCircleOutlined style={{ color: 'var(--brand)', marginTop: 3 }} />
-            <SupportInfo />
-          </div>
-
-          {import.meta.env.DEV && (
-            <Collapse
-              ghost
-              size="small"
-              style={{ marginTop: 16 }}
-              items={[{
-                key: 'demo',
-                label: (
-                  <Text type="secondary" style={{ fontSize: 12, fontWeight: 500 }}>
-                    ⚡ Điền nhanh tài khoản thử ({USE_MOCK ? 'Mock data' : 'Backend seed'})
-                  </Text>
-                ),
-                children: (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
-                    {DEMO_ACCOUNTS.map(([label, identifier, password]) => (
-                      <button
-                        type="button"
-                        key={identifier}
-                        onClick={() => {
-                          form.setFieldsValue({ identifier, password });
-                          message.info(`Đã điền tài khoản: ${label}`);
-                        }}
-                        style={{
-                          background: '#F1F5F9',
-                          border: '1px solid #E2E8F0',
-                          borderRadius: 6,
-                          padding: '4px 8px',
-                          fontSize: 11.5,
-                          cursor: 'pointer',
-                          color: 'var(--text-secondary)',
-                          transition: 'all 0.15s ease',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.borderColor = 'var(--brand)';
-                          e.currentTarget.style.color = 'var(--brand)';
-                          e.currentTarget.style.background = 'var(--brand-soft)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.borderColor = '#E2E8F0';
-                          e.currentTarget.style.color = 'var(--text-secondary)';
-                          e.currentTarget.style.background = '#F1F5F9';
-                        }}
-                      >
-                        <span style={{ fontWeight: 600 }}>{label}</span>
-                      </button>
-                    ))}
-                  </div>
-                ),
-              }]}
-            />
+          {!isAdmin && (
+            <>
+              <Divider style={{ margin: '18px 0 14px', fontSize: 12 }}><Text type="secondary">Chưa từng ở KTX?</Text></Divider>
+              <Button block size="large" onClick={() => navigate('/apply')}>
+                Đăng ký ở ký túc xá
+              </Button>
+            </>
           )}
+
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginTop: 18, fontSize: 13 }}>
+            <Link to="/">Thông tin &amp; Bảng giá</Link>
+            {!isAdmin && (
+              <>
+                <Text type="secondary">·</Text>
+                <Link to="/apply/status">Tra cứu đơn</Link>
+              </>
+            )}
+            {import.meta.env.DEV && (
+              <>
+                <Text type="secondary">·</Text>
+                <Popover
+                  open={demoOpen}
+                  onOpenChange={setDemoOpen}
+                  trigger="click"
+                  placement="top"
+                  title={isAdmin ? 'Tài khoản Cán bộ mẫu (dev)' : 'Tài khoản Sinh viên mẫu (dev)'}
+                  content={(
+                    <div style={{ display: 'grid', gap: 6, fontSize: 12, maxWidth: 310 }}>
+                      {demoList.map(([label, identifier, password]) => (
+                        <a
+                          key={identifier}
+                          onClick={() => { form.setFieldsValue({ identifier, password }); setDemoOpen(false); }}
+                        >
+                          <b>{label}:</b> <code className="mono">{identifier}</code>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                >
+                  <a><KeyOutlined /> Tài khoản mẫu</a>
+                </Popover>
+              </>
+            )}
+          </div>
+
+          <Divider style={{ margin: '18px 0 12px' }} />
+          <div style={{ textAlign: 'center', fontSize: 13 }}>
+            <Text type="secondary">{isAdmin ? 'Bạn là sinh viên? ' : 'Cán bộ quản lý? '}</Text>
+            <Link to={switchPath} style={{ fontWeight: 600 }}>
+              {isAdmin ? 'Đăng nhập Cổng Sinh viên' : 'Đăng nhập Ban quản lý'} <ArrowRightOutlined style={{ fontSize: 11 }} />
+            </Link>
+          </div>
         </div>
       </div>
     </div>

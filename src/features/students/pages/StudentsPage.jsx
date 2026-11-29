@@ -80,10 +80,10 @@ export default function StudentsPage() {
   });
 
   const columns = [
-    { title: 'MSSV', dataIndex: 'studentCode', width: 125, fixed: 'left', render: (v) => <a style={{ fontWeight: 600, fontFamily: 'monospace' }}>{v}</a> },
+    { title: 'MSSV', dataIndex: 'studentCode', width: 125, fixed: 'left', render: (v) => <a style={{ fontWeight: 500 }}>{v}</a> },
     {
       title: 'Họ và tên', key: 'name', width: 210,
-      render: (_, s) => <><div><b style={{ fontSize: 14 }}>{s.fullName}</b></div><Text type="secondary" style={{ fontSize: 12 }}>{GENDER[s.gender]?.label} · {s.phone}</Text></>,
+      render: (_, s) => <><div>{s.fullName}</div><Text type="secondary" style={{ fontSize: 12 }}>{GENDER[s.gender]?.label} · {s.phone}</Text></>,
     },
     {
       title: 'Lớp · Khoa', key: 'class', width: 200,
@@ -114,7 +114,7 @@ export default function StudentsPage() {
         )}
       />
 
-      <Card className="surface-card" style={{ borderRadius: 14 }}>
+      <Card>
         <DataTable
           key={tableKey}
           columns={columns}
@@ -147,11 +147,7 @@ export default function StudentsPage() {
             </>
           )}
         />
-        <div style={{ marginTop: 12, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            Nhấp chuột vào một dòng để xem chi tiết hồ sơ sinh viên, thông tin hợp đồng và công nợ hiện tại.
-          </Text>
-        </div>
+        <Text type="secondary" style={{ fontSize: 12 }}>Bấm một dòng để xem hồ sơ, hợp đồng và hóa đơn chưa trả.</Text>
       </Card>
 
       <StudentDetailDrawer

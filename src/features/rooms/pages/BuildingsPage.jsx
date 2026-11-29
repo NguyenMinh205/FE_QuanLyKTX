@@ -17,13 +17,12 @@ import BuildingFormModal from '../components/BuildingFormModal';
 
 const { Text } = Typography;
 
-/** Tỷ lệ lấp đầy theo docs: đã ở / (tổng giường − bảo trì) */
 const rateOf = (s) => {
-  const usable = (s?.totalBeds ?? 0) - (s?.maintenanceBeds ?? 0);
-  return usable > 0 ? (s.occupiedBeds ?? 0) / usable : 0;
+  const usable = (s?.totalSlots ?? 0) - (s?.maintenanceSlots ?? 0);
+  return usable > 0 ? (s.occupiedSlots ?? 0) / usable : 0;
 };
 
-/** SCR-21 Tòa nhà — danh sách + thêm/sửa/ngừng hoạt động (FR-20, FR-25). Không có xóa (BR-07) */
+/** Tòa nhà 3 Cơ sở (Manager CRUD, Staff chỉ xem) */
 export default function BuildingsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -31,9 +30,12 @@ export default function BuildingsPage() {
   const canEdit = can(user, 'building:create');
 
   const [status, setStatus] = useState('active');
-  const [formBuilding, setFormBuilding] = useState(null); // null = đóng · {} = thêm · building = sửa
+  const [formBuilding, setFormBuilding] = useState(null);
 
-  const { data, loading, error, refetch } = useApi(() => roomApi.getBuildings({ includeInactive: true }), []);
+  const { data, loading, error, refetch } = useApi(
+    () => roomApi.getBuildings({ includeInactive: true }),
+    [],
+  );
   const all = data || [];
   const shown = all.filter((b) => (status === 'all' ? true : status === 'active' ? b.isActive : !b.isActive));
   const inactiveCount = all.filter((b) => !b.isActive).length;
@@ -43,8 +45,8 @@ export default function BuildingsPage() {
     modal.confirm({
       title: deactivating ? `Ngừng hoạt động ${b.name}?` : `Kích hoạt lại ${b.name}?`,
       content: deactivating
-        ? 'Tòa và các phòng trong tòa bị ẩn khỏi sơ đồ phòng, đăng ký chỗ ở và dashboard. Dữ liệu cũ (hợp đồng, hóa đơn) vẫn giữ nguyên. Không xóa được tòa đã có dữ liệu.'
-        : 'Tòa hiện lại ở sơ đồ phòng; phòng đang hoạt động trong tòa nhận đơn đăng ký trở lại.',
+        ? 'Tòa nhà và các phòng bên trong sẽ ẩn khỏi cổng đăng ký. Lịch sử hợp đồng, hóa đơn vẫn được giữ nguyên.'
+        : 'Tòa nhà hiện lại trên sơ đồ phòng và tiếp nhận đơn đăng ký mới.',
       okText: deactivating ? 'Ngừng hoạt động' : 'Kích hoạt lại',
       okButtonProps: deactivating ? { danger: true } : undefined,
       cancelText: 'Hủy',
@@ -62,42 +64,47 @@ export default function BuildingsPage() {
 
   const columns = [
     {
-      title: 'Tòa nhà', key: 'name', width: 230,
+      title: 'Tòa nhà', key: 'name', width: 250,
       render: (_, b) => (
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <span style={{
-            width: 42, height: 42, borderRadius: 10, display: 'grid', placeItems: 'center', fontWeight: 700, flexShrink: 0,
-            background: b.isActive ? 'var(--brand-bg)' : 'var(--layout-bg)',
-            color: b.isActive ? 'var(--brand)' : 'var(--text-tertiary)',
-            border: `1px solid ${b.isActive ? 'var(--brand-border)' : 'var(--line)'}`,
-            fontSize: 15,
+            width: 44, height: 40, borderRadius: 8, display: 'grid', placeItems: 'center', fontWeight: 700, flexShrink: 0,
+            background: b.isActive ? 'var(--brand-soft)' : 'var(--layout-bg)', color: b.isActive ? 'var(--brand)' : 'var(--text-tertiary)',
           }}>{b.code}</span>
           <div style={{ minWidth: 0 }}>
-            <Text strong style={{ fontSize: 14 }}>{b.name}</Text>
-            <div><Text type="secondary" style={{ fontSize: 12 }}>{b.description || '—'}</Text></div>
+            <Text strong>{b.name}</Text>
+            <div><Text type="secondary" style={{ fontSize: 12 }}>{b.totalFloors} tầng{b.description ? ` · ${b.description}` : ''}</Text></div>
           </div>
         </div>
       ),
     },
-    { title: 'Số phòng', key: 'rooms', width: 90, align: 'center', render: (_, b) => b.stats?.totalRooms ?? '—' },
+    { title: 'Số phòng', key: 'rooms', width: 90, align: 'center', render: (_, b) => b.stats?.totalRooms ?? 0 },
     {
-      title: 'Giường', key: 'beds', width: 160,
+      title: 'Sức chứa (chỗ)', key: 'slots', width: 175,
       render: (_, b) => {
         const s = b.stats;
         if (!s) return '—';
         return (
           <>
-            <Text>{s.occupiedBeds}/{s.totalBeds} đang ở</Text>
-            <div><Text type="secondary" style={{ fontSize: 12 }}>{s.availableBeds} trống{s.maintenanceBeds ? ` · ${s.maintenanceBeds} bảo trì` : ''}</Text></div>
+            <Text>{s.occupiedSlots}/{s.totalSlots} đang giữ chỗ</Text>
+            <div>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                {s.availableSlots} trống{s.maintenanceSlots ? ` · ${s.maintenanceSlots} bảo trì` : ''}
+              </Text>
+            </div>
           </>
         );
       },
     },
     {
-      title: 'Tỷ lệ lấp đầy', key: 'rate', width: 150,
-      render: (_, b) => (b.stats?.totalBeds
-        ? <Tooltip title="Đã ở / (tổng giường − bảo trì)"><Progress percent={Math.round(rateOf(b.stats) * 100)} size="small" format={() => formatPercent(rateOf(b.stats) * 100)} /></Tooltip>
-        : <Text type="secondary">Chưa có giường</Text>),
+      title: 'Tỷ lệ lấp đầy', key: 'rate', width: 155,
+      render: (_, b) => (b.stats?.totalSlots
+        ? (
+          <Tooltip title="Đang giữ chỗ / (tổng sức chứa − bảo trì)">
+            <Progress percent={Math.round(rateOf(b.stats) * 100)} size="small" format={() => formatPercent(rateOf(b.stats) * 100)} />
+          </Tooltip>
+        )
+        : <Text type="secondary">Chưa có phòng</Text>),
     },
     {
       title: 'Trạng thái', dataIndex: 'isActive', width: 140,
@@ -106,20 +113,20 @@ export default function BuildingsPage() {
     {
       title: 'Thao tác', key: 'actions', width: canEdit ? 250 : 120, fixed: 'right',
       render: (_, b) => {
-        const occupied = b.stats?.occupiedBeds ?? 0;
+        const occupied = b.stats?.occupiedSlots ?? 0;
         return (
           <Space size={4} wrap>
             {b.isActive && (
-              <Button size="small" type="link" icon={<AppstoreOutlined />} onClick={() => navigate(`/admin/rooms?buildingId=${b.id}`)}>Xem sơ đồ</Button>
+              <Button size="small" type="link" icon={<AppstoreOutlined />} onClick={() => navigate(`/admin/rooms?buildingId=${b.id}`)}>Sơ đồ phòng</Button>
             )}
             {canEdit && <Button size="small" type="link" icon={<EditOutlined />} onClick={() => setFormBuilding(b)}>Sửa</Button>}
             {canEdit && b.isActive && (
-              <Tooltip title={occupied > 0 ? `Còn ${occupied} sinh viên đang ở — không ngừng hoạt động được` : null}>
-                <Button size="small" type="link" danger icon={<StopOutlined />} disabled={occupied > 0} onClick={() => toggleActive(b)}>Ngừng hoạt động</Button>
+              <Tooltip title={occupied > 0 ? `Còn ${occupied} sinh viên đang ở/giữ chỗ` : null}>
+                <Button size="small" type="link" danger icon={<StopOutlined />} disabled={occupied > 0} onClick={() => toggleActive(b)}>Ngừng</Button>
               </Tooltip>
             )}
             {canEdit && !b.isActive && (
-              <Button size="small" type="link" icon={<CheckCircleOutlined />} onClick={() => toggleActive(b)}>Kích hoạt lại</Button>
+              <Button size="small" type="link" icon={<CheckCircleOutlined />} onClick={() => toggleActive(b)}>Kích hoạt</Button>
             )}
           </Space>
         );
@@ -130,14 +137,14 @@ export default function BuildingsPage() {
   return (
     <>
       <PageHeader
-        breadcrumb={['Cơ sở vật chất', 'Tòa nhà']}
-        title="Tòa nhà"
-        description="Danh mục tòa nhà ký túc xá — phòng và giường quản lý ở màn Phòng"
+        breadcrumb={['Quản lý & Hỗ trợ', 'Tòa nhà (A14, A15)']}
+        title="Quản lý Tòa nhà KTX Cơ sở 1"
+        description="Danh mục 2 tòa nhà nội trú tại Cầu Diễn (Nhà A14 & Nhà A15)."
         extra={canEdit && <Button type="primary" icon={<PlusOutlined />} onClick={() => setFormBuilding({})}>Thêm tòa nhà</Button>}
       />
 
-      <Card className="surface-card" style={{ borderRadius: 14 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16, alignItems: 'center' }}>
+      <Card>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <Segmented
             value={status}
             onChange={setStatus}
@@ -147,14 +154,14 @@ export default function BuildingsPage() {
               { value: 'all', label: `Tất cả (${all.length})` },
             ]}
           />
-          <Text type="secondary" style={{ fontSize: 13 }}>
-            Tòa nhà đã có lịch sử dữ liệu chỉ có thể ngừng hoạt động thay vì xóa (FR-25)
+          <Text type="secondary" style={{ fontSize: 13, alignSelf: 'center' }}>
+            {canEdit ? 'Chỉ Trưởng ban KTX được thêm/sửa cấu hình tòa nhà' : 'Chế độ chỉ xem (Cán bộ quản sinh)'}
           </Text>
         </div>
-        {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16, borderRadius: 10 }} />}
+        {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
         <Table
           rowKey="id" columns={columns} dataSource={shown} loading={loading && !data}
-          pagination={false} scroll={{ x: 1020 }}
+          pagination={false} scroll={{ x: 1120 }}
           locale={{ emptyText: status === 'inactive' ? 'Không có tòa nào ngừng hoạt động' : 'Chưa có tòa nhà nào' }}
         />
       </Card>
