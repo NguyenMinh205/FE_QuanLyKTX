@@ -42,62 +42,86 @@ export default function ProfilePage() {
       {header}
 
       <Alert
-        type="info" showIcon style={{ marginBottom: 16 }}
-        title="Hồ sơ chỉ để xem"
-        description="Thông tin cá nhân do ban quản lý cập nhật. Nếu có sai sót, mang thẻ sinh viên đến văn phòng ban quản lý để chỉnh sửa."
+        type="info" showIcon style={{ marginBottom: 20, borderRadius: 10 }}
+        title="Thông tin hồ sơ lưu trú"
+        description="Dữ liệu do Ban Quản lý ký túc xá HaUI quản lý và đồng bộ. Trường hợp cần cập nhật thông tin cá nhân, vui lòng mang theo Căn cước công dân đến Văn phòng KTX để được hỗ trợ."
       />
 
-      <Row gutter={[16, 16]}>
+      <Row gutter={[20, 20]}>
         <Col xs={24} lg={9}>
-          <Card style={{ height: '100%' }}>
-            <div style={{ textAlign: 'center' }}>
-              <span style={{
-                width: 84, height: 84, borderRadius: '50%', background: 'var(--brand-soft)', color: 'var(--brand)',
-                display: 'inline-grid', placeItems: 'center', fontSize: 30, fontWeight: 600,
-              }}>{initialsOf(profile?.fullName)}</span>
-              <Title level={4} style={{ margin: '12px 0 4px' }}>{profile?.fullName}</Title>
-              <Text type="secondary">{profile?.studentCode}</Text>
-              <div style={{ marginTop: 8 }}>
-                <Tag color={profile?.gender === 'female' ? 'magenta' : 'blue'} style={{ margin: 0 }}>{GENDER[profile?.gender]?.label ?? '—'}</Tag>
+          <Card className="surface-card" style={{ height: '100%', borderRadius: 14 }}>
+            <div style={{ textAlign: 'center', padding: '12px 0' }}>
+              <div style={{ position: 'relative', display: 'inline-block' }}>
+                <span style={{
+                  width: 90, height: 90, borderRadius: '50%',
+                  background: 'linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)',
+                  color: '#ffffff',
+                  display: 'inline-grid', placeItems: 'center', fontSize: 32, fontWeight: 700,
+                  boxShadow: '0 8px 20px rgba(18, 99, 214, 0.25)',
+                  border: '3px solid #ffffff',
+                }}>
+                  {initialsOf(profile?.fullName)}
+                </span>
+              </div>
+              <Title level={4} style={{ margin: '14px 0 2px', fontWeight: 700 }}>{profile?.fullName}</Title>
+              <Text type="secondary" style={{ fontSize: 13, fontFamily: 'monospace' }}>{profile?.studentCode}</Text>
+              <div style={{ marginTop: 10 }}>
+                <Tag color={profile?.gender === 'female' ? 'magenta' : 'blue'} style={{ margin: 0, borderRadius: 6, fontWeight: 500, padding: '2px 10px' }}>
+                  {GENDER[profile?.gender]?.label ?? '—'}
+                </Tag>
               </div>
             </div>
-            <Divider style={{ margin: '16px 0' }} />
-            <Info label="Chỗ ở hiện tại" icon={<HomeOutlined />}>
+            <Divider style={{ margin: '16px 0', borderColor: 'var(--line)' }} />
+            <Info label="Chỗ ở hiện tại" icon={<HomeOutlined style={{ color: 'var(--brand)' }} />}>
               {residenceError ? <Text type="danger">Không tải được</Text>
                 : !residence ? <Text type="secondary">Đang tải…</Text>
                   : contract
-                    ? <>{placeTextOf(contract)}<div><Text type="secondary" style={{ fontSize: 12 }}>{contract.room?.buildingName}</Text></div></>
+                    ? <><b style={{ color: 'var(--brand)' }}>{placeTextOf(contract)}</b><div><Text type="secondary" style={{ fontSize: 12 }}>{contract.room?.buildingName}</Text></div></>
                     : <Text type="secondary">Chưa có chỗ ở</Text>}
             </Info>
-            <Info label="Tài khoản đăng nhập" icon={<MailOutlined />}>{user?.email}</Info>
-            <div style={{ marginTop: 16 }}>
-              <Button icon={<LockOutlined />} block onClick={() => navigate('/portal/change-password')}>Đổi mật khẩu</Button>
+            <Info label="Email đăng nhập" icon={<MailOutlined style={{ color: 'var(--brand)' }} />}>{user?.email}</Info>
+            <div style={{ marginTop: 20 }}>
+              <Button icon={<LockOutlined />} block onClick={() => navigate('/portal/change-password')} size="large" style={{ borderRadius: 10, fontWeight: 500 }}>
+                Đổi mật khẩu tài khoản
+              </Button>
             </div>
           </Card>
         </Col>
 
         <Col xs={24} lg={15}>
-          <Card title={<span><IdcardOutlined style={{ color: 'var(--brand)' }} /> Thông tin sinh viên</span>} style={{ marginBottom: 16 }}>
-            <Info label="Họ và tên" icon={<UserOutlined />}>{profile?.fullName}</Info>
-            <Info label="Mã sinh viên" icon={<IdcardOutlined />}><Text code>{profile?.studentCode}</Text></Info>
+          <Card
+            className="surface-card"
+            title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><IdcardOutlined style={{ color: 'var(--brand)' }} /> Thông tin cá nhân sinh viên</span>}
+            style={{ marginBottom: 20, borderRadius: 14 }}
+          >
+            <Info label="Họ và tên" icon={<UserOutlined style={{ color: 'var(--brand)' }} />}><b style={{ fontSize: 14 }}>{profile?.fullName}</b></Info>
+            <Info label="Mã sinh viên" icon={<IdcardOutlined style={{ color: 'var(--brand)' }} />}><Text code style={{ fontWeight: 600 }}>{profile?.studentCode}</Text></Info>
             <Info label="Ngày sinh">{profile?.dob ? formatDate(profile.dob) : null}</Info>
-            <Info label="Số CCCD">{profile?.citizenId}</Info>
+            <Info label="Số CCCD"><span style={{ fontFamily: 'monospace' }}>{profile?.citizenId}</span></Info>
             <Info label="Địa chỉ thường trú">{profile?.address}</Info>
-            <Info label="Khoa">{profile?.faculty}</Info>
-            <Info label="Lớp">{profile?.className}</Info>
-            <Info label="Số điện thoại" icon={<PhoneOutlined />}>{profile?.phone ? formatPhone(profile.phone) : null}</Info>
-            <Info label="Email" icon={<MailOutlined />}>{profile?.email}</Info>
+            <Info label="Khoa / Viện">{profile?.faculty}</Info>
+            <Info label="Lớp sinh hoạt">{profile?.className}</Info>
+            <Info label="Số điện thoại" icon={<PhoneOutlined style={{ color: 'var(--brand)' }} />}>{profile?.phone ? formatPhone(profile.phone) : null}</Info>
+            <Info label="Email cá nhân" icon={<MailOutlined style={{ color: 'var(--brand)' }} />}>{profile?.email}</Info>
           </Card>
 
-          <Card title={<span><TeamOutlined style={{ color: 'var(--brand)' }} /> Liên hệ khẩn cấp</span>}>
+          <Card
+            className="surface-card"
+            title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><TeamOutlined style={{ color: 'var(--brand)' }} /> Người liên hệ khẩn cấp</span>}
+            style={{ borderRadius: 14 }}
+          >
             {emergency?.name ? (
               <>
-                <Info label="Họ tên">{emergency.name}</Info>
-                <Info label="Quan hệ">{emergency.relationship}</Info>
-                <Info label="Số điện thoại" icon={<PhoneOutlined />}>{formatPhone(emergency.phone)}</Info>
+                <Info label="Họ tên người thân">{emergency.name}</Info>
+                <Info label="Mối quan hệ">{emergency.relationship}</Info>
+                <Info label="Số điện thoại liên hệ" icon={<PhoneOutlined style={{ color: 'var(--brand)' }} />}>
+                  <b>{formatPhone(emergency.phone)}</b>
+                </Info>
               </>
             ) : (
-              <Text type="secondary">Chưa có thông tin liên hệ khẩn cấp. Bạn nên báo văn phòng ban quản lý để bổ sung.</Text>
+              <div style={{ padding: '16px 0', textAlign: 'center' }}>
+                <Text type="secondary">Chưa có thông tin liên hệ khẩn cấp. Bạn nên bổ sung tại Văn phòng Ban Quản lý.</Text>
+              </div>
             )}
           </Card>
         </Col>

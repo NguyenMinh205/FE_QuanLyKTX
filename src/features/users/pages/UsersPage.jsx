@@ -140,16 +140,17 @@ export default function UsersPage() {
         extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setFormUser({})}>Thêm tài khoản cán bộ</Button>}
       />
 
-      <Card>
-        <Segmented
-          style={{ marginBottom: 16 }}
-          value={filters.role}
-          onChange={(v) => setFilters((f) => ({ ...f, role: v, page: 1 }))}
-          options={ROLE_FILTERS.map((r) => ({
-            value: r,
-            label: `${r === 'all' ? 'Tất cả' : ROLE_LABEL[r]}${summary ? ` (${summary[r]})` : ''}`,
-          }))}
-        />
+      <Card className="surface-card" style={{ borderRadius: 14 }}>
+        <div style={{ marginBottom: 16 }}>
+          <Segmented
+            value={filters.role}
+            onChange={(v) => setFilters((f) => ({ ...f, role: v, page: 1 }))}
+            options={ROLE_FILTERS.map((r) => ({
+              value: r,
+              label: `${r === 'all' ? 'Tất cả vai trò' : ROLE_LABEL[r]}${summary ? ` (${summary[r]})` : ''}`,
+            }))}
+          />
+        </div>
         <DataTable
           columns={columns}
           data={data}

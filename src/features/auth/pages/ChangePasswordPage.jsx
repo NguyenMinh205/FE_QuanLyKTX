@@ -58,7 +58,7 @@ export default function ChangePasswordPage() {
         <Alert
           type="warning"
           showIcon
-          style={{ maxWidth: 480, marginBottom: 16 }}
+          style={{ maxWidth: 520, marginBottom: 20, borderRadius: 10 }}
           title="Bạn cần đổi mật khẩu trước khi tiếp tục"
           description={studentCode
             ? 'Mật khẩu hiện tại là mã sinh viên của bạn, hoặc mật khẩu tạm do ban quản lý cấp nếu vừa được đặt lại.'
@@ -66,14 +66,14 @@ export default function ChangePasswordPage() {
         />
       )}
 
-      <Card style={{ maxWidth: 480 }}>
+      <Card className="surface-card" style={{ maxWidth: 520, borderRadius: 14 }}>
         <Form form={form} layout="vertical" onFinish={handleSubmit} autoComplete="off">
           <Form.Item
             name="oldPassword"
             label={forced && !studentCode ? 'Mật khẩu tạm' : 'Mật khẩu hiện tại'}
             rules={[{ required: true, message: 'Vui lòng nhập mật khẩu hiện tại' }]}
           >
-            <Input.Password prefix={<LockOutlined />} placeholder="••••••••" autoComplete="current-password" />
+            <Input.Password prefix={<LockOutlined style={{ color: 'var(--brand)' }} />} placeholder="••••••••" autoComplete="current-password" size="large" />
           </Form.Item>
 
           <Form.Item
@@ -99,7 +99,7 @@ export default function ChangePasswordPage() {
               { pattern: /^(?=.*[A-Za-z])(?=.*\d).+$/, message: 'Mật khẩu phải có cả chữ và số' },
             ]}
           >
-            <Input.Password prefix={<LockOutlined />} placeholder="••••••••" autoComplete="new-password" />
+            <Input.Password prefix={<LockOutlined style={{ color: 'var(--brand)' }} />} placeholder="••••••••" autoComplete="new-password" size="large" />
           </Form.Item>
 
           <Form.Item
@@ -115,14 +115,16 @@ export default function ChangePasswordPage() {
               }),
             ]}
           >
-            <Input.Password prefix={<LockOutlined />} placeholder="••••••••" autoComplete="new-password" />
+            <Input.Password prefix={<LockOutlined style={{ color: 'var(--brand)' }} />} placeholder="••••••••" autoComplete="new-password" size="large" />
           </Form.Item>
 
-          <div style={{ display: 'flex', gap: 8 }}>
-            <Button type="primary" htmlType="submit" loading={saving}>Đổi mật khẩu</Button>
+          <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+            <Button type="primary" htmlType="submit" loading={saving} size="large" style={{ fontWeight: 600, height: 42 }}>
+              Đổi mật khẩu
+            </Button>
             {forced
-              ? <Button onClick={async () => { await logout(); navigate('/login', { replace: true }); }}>Đăng xuất</Button>
-              : <Button onClick={() => navigate(-1)}>Hủy</Button>}
+              ? <Button size="large" onClick={async () => { await logout(); navigate('/login', { replace: true }); }}>Đăng xuất</Button>
+              : <Button size="large" onClick={() => navigate(-1)}>Hủy bỏ</Button>}
           </div>
         </Form>
       </Card>

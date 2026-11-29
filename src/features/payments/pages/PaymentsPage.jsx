@@ -97,31 +97,31 @@ function PaymentsView({ searchParams }) {
         description="Mỗi lần thu đủ một hóa đơn là một phiếu thu — tra cứu, đối chiếu sao kê và in lại biên lai"
       />
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+      <Row gutter={[20, 20]} style={{ marginBottom: 20 }}>
         <Col xs={24} md={8}>
           <StatCard
-            label="Đã thu" icon={<CheckCircleOutlined style={{ color: 'var(--success-text)' }} />} loading={!summary && loading}
+            label="Tổng tiền đã thu" icon={<CheckCircleOutlined style={{ color: 'var(--success-text)' }} />} loading={!summary && loading}
             value={summary ? formatCurrency(summary.totalAmount) : null} valueColor="var(--success-text)"
             footer={<Text type="secondary">{meta?.total ?? '—'} phiếu thu theo bộ lọc</Text>}
           />
         </Col>
         <Col xs={12} md={8}>
           <StatCard
-            label="Tiền mặt" icon={<WalletOutlined style={{ color: 'var(--brand)' }} />} loading={!summary && loading}
+            label="Tiền mặt trực tiếp" icon={<WalletOutlined style={{ color: 'var(--brand)' }} />} loading={!summary && loading}
             value={summary ? formatCurrency(summary.cashAmount) : null}
-            footer={<Text type="secondary">Thu tại văn phòng</Text>}
+            footer={<Text type="secondary">Thu trực tiếp tại văn phòng KTX</Text>}
           />
         </Col>
         <Col xs={12} md={8}>
           <StatCard
             label="Chuyển khoản VietQR" icon={<QrcodeOutlined style={{ color: 'var(--brand)' }} />} loading={!summary && loading}
             value={summary ? formatCurrency(summary.vietqrAmount) : null}
-            footer={<Text type="secondary">Cán bộ đã đối chiếu sao kê</Text>}
+            footer={<Text type="secondary">Đối soát tự động & xác nhận</Text>}
           />
         </Col>
       </Row>
 
-      <Card>
+      <Card className="surface-card" style={{ borderRadius: 14 }}>
         <DataTable
           key={tableKey}
           columns={columns}
@@ -161,7 +161,11 @@ function PaymentsView({ searchParams }) {
             </>
           )}
         />
-        <Text type="secondary" style={{ fontSize: 12 }}>Thu tiền ở màn Hóa đơn. Phiếu thu không sửa, không xoá.</Text>
+        <div style={{ marginTop: 12, borderTop: '1px solid var(--line)', paddingTop: 10 }}>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            Lưu ý: Nghiệp vụ thu tiền thực hiện tại màn Hóa đơn. Phiếu thu là chứng từ kế toán, không hỗ trợ sửa hoặc xóa.
+          </Text>
+        </div>
       </Card>
 
       <PaymentDetailDrawer payment={openPayment} onClose={() => setOpenPayment(null)} />

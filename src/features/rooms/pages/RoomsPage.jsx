@@ -117,11 +117,11 @@ export default function RoomsPage() {
         extra={canCreate && <Button type="primary" icon={<PlusOutlined />} onClick={() => setFormRoom({})}>Thêm phòng</Button>}
       />
 
-      <Card styles={{ body: { padding: 16 } }} style={{ marginBottom: 16 }}>
-        <div className="room-filters" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
+      <Card className="surface-card" styles={{ body: { padding: '16px 20px' } }} style={{ marginBottom: 16, borderRadius: 14 }}>
+        <div className="room-filters" style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-end' }}>
           <FilterField label="Tòa nhà">
             <Select
-              style={{ width: 180 }}
+              style={{ width: 190 }}
               value={buildingId}
               loading={!buildings}
               options={(buildings || []).map((b) => ({ value: b.id, label: b.name }))}
@@ -135,7 +135,7 @@ export default function RoomsPage() {
             <Select style={{ width: 130 }} allowClear placeholder="Tất cả" value={filters.capacity} options={ROOM_CAPACITY_OPTIONS} onChange={(v) => setFilter({ capacity: v })} />
           </FilterField>
           <FilterField label="Tầng">
-            <Select style={{ width: 140 }} allowClear placeholder="Tất cả các tầng" value={filters.floor} options={floorOptions} onChange={(v) => setFilter({ floor: v })} />
+            <Select style={{ width: 140 }} allowClear placeholder="Tất cả tầng" value={filters.floor} options={floorOptions} onChange={(v) => setFilter({ floor: v })} />
           </FilterField>
           <FilterField label="Tình trạng">
             <Select style={{ width: 180 }} allowClear placeholder="Tất cả tình trạng" value={filters.availability} options={AVAILABILITY_OPTIONS} onChange={(v) => setFilter({ availability: v })} />
@@ -153,19 +153,23 @@ export default function RoomsPage() {
         </div>
       </Card>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 16 }}>
         <Space size={8} wrap>
           {LEGEND_LEVELS.map((key) => (
             <span key={key} style={{
               display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 999,
-              background: '#fff', border: `1px solid ${FILL_LEVEL[key].border}`, fontSize: 13,
+              background: '#ffffff', border: `1px solid ${FILL_LEVEL[key].border}`, fontSize: 13,
+              boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
             }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: FILL_LEVEL[key].color }} />
-              {FILL_LEVEL[key].label} <Text type="secondary" style={{ fontSize: 12 }}>({FILL_LEVEL[key].hint})</Text>
+              <span style={{ fontWeight: 500 }}>{FILL_LEVEL[key].label}</span>
+              <Text type="secondary" style={{ fontSize: 12 }}>({FILL_LEVEL[key].hint})</Text>
             </span>
           ))}
         </Space>
-        <Text type="secondary" style={{ fontSize: 13 }}><InfoCircleOutlined /> Nhấp vào phòng để xem danh sách giường</Text>
+        <Text type="secondary" style={{ fontSize: 13 }}>
+          <InfoCircleOutlined style={{ color: 'var(--brand)', marginRight: 4 }} /> Nhấp vào phòng để xem danh sách giường & sinh viên
+        </Text>
       </div>
 
       <Row gutter={16} wrap={false}>
@@ -192,7 +196,7 @@ export default function RoomsPage() {
             <FloorMap rooms={shown} selectedId={selectedId} onSelect={setSelectedId} />
           )}
           {!error && !loading && shown.length > 0 && view === 'list' && (
-            <Card styles={{ body: { padding: 0 } }}>
+            <Card className="surface-card" style={{ borderRadius: 14 }} styles={{ body: { padding: 0 } }}>
               <Table
                 rowKey="id"
                 columns={columns}

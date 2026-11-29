@@ -33,25 +33,38 @@ function InvoiceRow({ invoice, active, onSelect }) {
       onClick={() => onSelect(invoice.id)}
       onKeyDown={(e) => { if (e.key === 'Enter') onSelect(invoice.id); }}
       style={{
-        border: `1px solid ${active ? 'var(--brand)' : 'var(--line)'}`, background: active ? '#F5F9FF' : '#fff',
-        borderRadius: 10, padding: 12, marginBottom: 10, cursor: 'pointer',
+        border: `1.5px solid ${active ? 'var(--brand)' : 'var(--line)'}`,
+        background: active ? 'var(--brand-bg)' : '#ffffff',
+        borderRadius: 12,
+        padding: '14px 16px',
+        marginBottom: 12,
+        cursor: 'pointer',
+        boxShadow: active ? '0 4px 12px rgba(18, 99, 214, 0.1)' : '0 1px 3px rgba(15, 23, 42, 0.03)',
+        transition: 'all 0.2s ease',
       }}
     >
-      <div style={{ display: 'flex', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         <span style={{
-          width: 34, height: 34, borderRadius: 8, flexShrink: 0, display: 'grid', placeItems: 'center',
+          width: 36, height: 36, borderRadius: 10, flexShrink: 0, display: 'grid', placeItems: 'center',
           background: room ? '#E6FFFB' : 'var(--brand-soft)', color: room ? '#08979C' : 'var(--brand)',
+          fontSize: 16,
         }}>{room ? <ThunderboltOutlined /> : <FileTextOutlined />}</span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-            <Text strong>{titleOf(invoice)}</Text>
-            <Text strong style={{ whiteSpace: 'nowrap' }}>{formatCurrency(invoice.amount)}</Text>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
+            <Text strong style={{ fontSize: 14 }}>{titleOf(invoice)}</Text>
+            <Text strong style={{ whiteSpace: 'nowrap', fontSize: 15, color: invoice.status === 'unpaid' ? 'var(--danger-text)' : 'var(--text-primary)' }}>
+              {formatCurrency(invoice.amount)}
+            </Text>
           </div>
-          <Text type="secondary" style={{ fontSize: 12 }}>{invoice.invoiceCode} · Hạn {formatDate(invoice.dueDate)}</Text>
-          <div style={{ marginTop: 6, display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ marginTop: 2, display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--text-tertiary)' }}>
+            <span style={{ fontFamily: 'monospace' }}>{invoice.invoiceCode}</span>
+            <span>·</span>
+            <span>Hạn: {formatDate(invoice.dueDate)}</span>
+          </div>
+          <div style={{ marginTop: 8, display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <StatusTag type="invoice" value={invoice.status} />
-            {pastDue && <Text type="danger" style={{ fontSize: 12 }}><WarningOutlined /> Đã qua hạn nộp</Text>}
-            {room && invoice.payer && <Text type="secondary" style={{ fontSize: 12 }}>Đại diện: {invoice.payer.fullName}</Text>}
+            {pastDue && <Text type="danger" style={{ fontSize: 12, fontWeight: 500 }}><WarningOutlined /> Đã quá hạn</Text>}
+            {room && invoice.payer && <Text type="secondary" style={{ fontSize: 12 }}>Đại diện: <b>{invoice.payer.fullName}</b></Text>}
           </div>
         </div>
       </div>
@@ -100,24 +113,46 @@ function MyInvoicesView({ searchParams }) {
     <>
       {header}
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+      <Row gutter={[20, 20]} style={{ marginBottom: 20 }}>
         <Col xs={24} sm={12}>
-          <Card styles={{ body: { padding: '16px 20px' } }}>
-            <Text type="secondary">Bạn cần nộp</Text>
-            <Title level={3} style={{ margin: '4px 0 0', color: sumUnpaid(personal) ? '#CF1322' : 'var(--success-text)' }}>{formatCurrency(sumUnpaid(personal))}</Title>
-            <Text type="secondary" style={{ fontSize: 12 }}>{countUnpaid(personal) ? `${countUnpaid(personal)} hóa đơn cá nhân` : 'Không còn khoản nào'}</Text>
+          <Card className="surface-card" style={{ borderRadius: 14 }} styles={{ body: { padding: '20px 24px' } }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>Bạn cần nộp (Cá nhân)</Text>
+                <Title level={3} style={{ margin: '6px 0 2px', color: sumUnpaid(personal) ? 'var(--danger-text)' : 'var(--success-text)', fontWeight: 700, letterSpacing: '-0.02em' }}>
+                  {formatCurrency(sumUnpaid(personal))}
+                </Title>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {countUnpaid(personal) ? `${countUnpaid(personal)} hóa đơn tiền phòng/cọc chưa nộp` : 'Đã hoàn tất tất cả hóa đơn cá nhân'}
+                </Text>
+              </div>
+              <span style={{ width: 40, height: 40, borderRadius: 10, background: sumUnpaid(personal) ? 'var(--danger-bg)' : 'var(--success-bg)', display: 'grid', placeItems: 'center', color: sumUnpaid(personal) ? 'var(--danger-text)' : 'var(--success-text)', fontSize: 18 }}>
+                <FileTextOutlined />
+              </span>
+            </div>
           </Card>
         </Col>
         <Col xs={24} sm={12}>
-          <Card styles={{ body: { padding: '16px 20px' } }}>
-            <Text type="secondary">Phòng cần nộp (một bạn đại diện)</Text>
-            <Title level={3} style={{ margin: '4px 0 0', color: sumUnpaid(room) ? '#CF1322' : 'var(--success-text)' }}>{formatCurrency(sumUnpaid(room))}</Title>
-            <Text type="secondary" style={{ fontSize: 12 }}>{countUnpaid(room) ? `${countUnpaid(room)} hóa đơn điện nước` : 'Phòng không còn khoản nào'}</Text>
+          <Card className="surface-card" style={{ borderRadius: 14 }} styles={{ body: { padding: '20px 24px' } }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <Text type="secondary" style={{ fontSize: 13, fontWeight: 500 }}>Phòng cần nộp (Điện & Nước)</Text>
+                <Title level={3} style={{ margin: '6px 0 2px', color: sumUnpaid(room) ? 'var(--danger-text)' : 'var(--success-text)', fontWeight: 700, letterSpacing: '-0.02em' }}>
+                  {formatCurrency(sumUnpaid(room))}
+                </Title>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {countUnpaid(room) ? `${countUnpaid(room)} hóa đơn điện nước đang mở` : 'Phòng không còn công nợ điện nước'}
+                </Text>
+              </div>
+              <span style={{ width: 40, height: 40, borderRadius: 10, background: sumUnpaid(room) ? 'var(--warning-bg)' : 'var(--success-bg)', display: 'grid', placeItems: 'center', color: sumUnpaid(room) ? 'var(--warning-text)' : 'var(--success-text)', fontSize: 18 }}>
+                <ThunderboltOutlined />
+              </span>
+            </div>
           </Card>
         </Col>
       </Row>
 
-      <Card styles={{ body: { paddingTop: 8 } }}>
+      <Card className="surface-card" style={{ borderRadius: 14 }} styles={{ body: { paddingTop: 12 } }}>
         <Tabs
           activeKey={tab}
           onChange={(k) => { setUserTab(k); setSelectedId(null); }}
@@ -128,7 +163,7 @@ function MyInvoicesView({ searchParams }) {
           ]}
         />
         {tab === 'history' ? <MyPaymentsList /> : (
-          <Row gutter={[16, 16]}>
+          <Row gutter={[20, 20]} style={{ marginTop: 12 }}>
             <Col xs={24} lg={9}>
               {shown.length === 0
                 ? <Empty description={tab === 'room' ? 'Phòng chưa có hóa đơn điện nước' : 'Bạn chưa có hóa đơn nào'} />
@@ -136,7 +171,7 @@ function MyInvoicesView({ searchParams }) {
             </Col>
             <Col xs={24} lg={15}>
               {detailError
-                ? <Alert type="error" showIcon title="Không tải được hóa đơn" description={detailError} />
+                ? <Alert type="error" showIcon title="Không tải được hóa đơn" description={detailError} style={{ borderRadius: 10 }} />
                 : <MyInvoiceDetail invoice={detail && detail.id === activeId ? detail : null} loading={detailLoading || (!!activeId && detail?.id !== activeId)} />}
             </Col>
           </Row>

@@ -66,12 +66,15 @@ export default function BuildingsPage() {
       render: (_, b) => (
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <span style={{
-            width: 40, height: 40, borderRadius: 8, display: 'grid', placeItems: 'center', fontWeight: 700, flexShrink: 0,
-            background: b.isActive ? 'var(--brand-soft)' : 'var(--layout-bg)', color: b.isActive ? 'var(--brand)' : 'var(--text-tertiary)',
+            width: 42, height: 42, borderRadius: 10, display: 'grid', placeItems: 'center', fontWeight: 700, flexShrink: 0,
+            background: b.isActive ? 'var(--brand-bg)' : 'var(--layout-bg)',
+            color: b.isActive ? 'var(--brand)' : 'var(--text-tertiary)',
+            border: `1px solid ${b.isActive ? 'var(--brand-border)' : 'var(--line)'}`,
+            fontSize: 15,
           }}>{b.code}</span>
           <div style={{ minWidth: 0 }}>
-            <Text strong>{b.name}</Text>
-            <div><Text type="secondary" style={{ fontSize: 13 }}>{b.description || '—'}</Text></div>
+            <Text strong style={{ fontSize: 14 }}>{b.name}</Text>
+            <div><Text type="secondary" style={{ fontSize: 12 }}>{b.description || '—'}</Text></div>
           </div>
         </div>
       ),
@@ -133,8 +136,8 @@ export default function BuildingsPage() {
         extra={canEdit && <Button type="primary" icon={<PlusOutlined />} onClick={() => setFormBuilding({})}>Thêm tòa nhà</Button>}
       />
 
-      <Card>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+      <Card className="surface-card" style={{ borderRadius: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16, alignItems: 'center' }}>
           <Segmented
             value={status}
             onChange={setStatus}
@@ -144,9 +147,11 @@ export default function BuildingsPage() {
               { value: 'all', label: `Tất cả (${all.length})` },
             ]}
           />
-          <Text type="secondary" style={{ fontSize: 13, alignSelf: 'center' }}>Tòa đã có dữ liệu không xóa được, chỉ ngừng hoạt động (FR-25)</Text>
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            Tòa nhà đã có lịch sử dữ liệu chỉ có thể ngừng hoạt động thay vì xóa (FR-25)
+          </Text>
         </div>
-        {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
+        {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16, borderRadius: 10 }} />}
         <Table
           rowKey="id" columns={columns} dataSource={shown} loading={loading && !data}
           pagination={false} scroll={{ x: 1020 }}

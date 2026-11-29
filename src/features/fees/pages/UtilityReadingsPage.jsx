@@ -369,17 +369,17 @@ export default function UtilityReadingsPage() {
         )}
       />
 
-      <Card styles={{ body: { padding: '12px 16px' } }} style={{ marginBottom: 16 }}>
+      <Card className="surface-card" styles={{ body: { padding: '16px 20px' } }} style={{ marginBottom: 16, borderRadius: 14 }}>
         <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <Space>
-            <Text>Tháng:</Text>
+            <Text strong>Tháng:</Text>
             <Select
               aria-label="Tháng" style={{ width: 160 }} value={monthYear} options={periodOptions(12)}
               onChange={(v) => guard(() => setMonthYear(v))}
             />
           </Space>
           <Space>
-            <Text>Tòa nhà:</Text>
+            <Text strong>Tòa nhà:</Text>
             <Select
               aria-label="Tòa nhà" style={{ minWidth: 160, maxWidth: 280 }} popupMatchSelectWidth={false} value={activeBuildingId} loading={!buildings}
               options={(buildings || []).map((b) => ({ value: b.id, label: b.name }))}
@@ -398,42 +398,42 @@ export default function UtilityReadingsPage() {
           )}
         </div>
         {priceDirty && counts.publishable + counts.unsaved > 0 && (
-          <Text type="warning" style={{ display: 'block', marginTop: 8, fontSize: 13 }}>
-            Đơn giá đã đổi — bấm Lưu để tính lại tiền cho các phòng đã nhập nhưng chưa chốt.
+          <Text type="warning" style={{ display: 'block', marginTop: 8, fontSize: 13, fontWeight: 500 }}>
+            Đơn giá đã thay đổi — bấm Lưu để tính lại tiền cho các phòng đã nhập nhưng chưa chốt.
           </Text>
         )}
       </Card>
 
       {rows.length > 0 && (
-        <Card styles={{ body: { padding: '12px 16px' } }} style={{ marginBottom: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-            <Space><CheckSquareOutlined style={{ color: 'var(--brand)' }} /><Text strong>Tiến độ · {periodLabel(monthYear)}</Text></Space>
+        <Card className="surface-card" styles={{ body: { padding: '14px 20px' } }} style={{ marginBottom: 16, borderRadius: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
+            <Space><CheckSquareOutlined style={{ color: 'var(--brand)' }} /><Text strong>Tiến độ nhập chỉ số · {periodLabel(monthYear)}</Text></Space>
             <Text strong>
               Đã nhập {counts.recorded}/{counts.required} phòng có người <Text type="secondary">({pct}%)</Text>
               {counts.billed > 0 && <Text type="secondary"> · đã phát hành {counts.billed}</Text>}
             </Text>
           </div>
-          <Progress percent={pct} showInfo={false} style={{ margin: 0 }} aria-label="Tiến độ nhập chỉ số" />
+          <Progress percent={pct} strokeColor="var(--brand)" showInfo={false} style={{ margin: 0 }} aria-label="Tiến độ nhập chỉ số" />
         </Card>
       )}
 
       {allBilled && (
         <Alert
-          type="info" showIcon style={{ marginBottom: 16 }}
+          type="info" showIcon style={{ marginBottom: 16, borderRadius: 10 }}
           title={`${periodLabel(monthYear)} của ${building?.name ?? 'tòa này'} đã chốt`}
           description="Hóa đơn điện nước đã phát hành, chỉ số đã khóa và chỉ xem được."
         />
       )}
-      {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
+      {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16, borderRadius: 10 }} />}
 
-      <Card styles={{ body: { padding: 0 } }}>
+      <Card className="surface-card" style={{ borderRadius: 14 }} styles={{ body: { padding: 0 } }}>
         <Table
           rowKey="key" columns={columns} dataSource={rows} loading={loading && !ready}
           pagination={false} size="middle" bordered={false} scroll={{ x: 1090 }}
           rowClassName={(r) => `reading-row-${r.status}`}
           onRow={(r) => ({ style: { background: r.status === 'error' ? '#FFF6F6' : ['unsaved', 'incomplete'].includes(r.status) ? '#F5F9FF' : undefined } })}
           locale={{ emptyText: activeBuildingId ? 'Tòa này chưa có phòng nào đang dùng' : 'Chưa có tòa nhà nào đang hoạt động' }}
-          footer={rows.length ? () => <Text type="secondary">{rows.length} phòng của {building?.name} · Enter để xuống phòng kế tiếp cùng cột</Text> : undefined}
+          footer={rows.length ? () => <Text type="secondary" style={{ padding: '0 8px' }}>{rows.length} phòng của {building?.name} · Enter để xuống phòng kế tiếp cùng cột</Text> : undefined}
         />
       </Card>
 

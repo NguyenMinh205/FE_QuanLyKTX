@@ -151,30 +151,36 @@ export default function PublicApplyPage() {
     const statusUrl = `/apply/status?studentCode=${encodeURIComponent(info.studentCode.trim().toUpperCase())}&email=${encodeURIComponent(submitted.email)}`;
     return (
       <PublicShell>
-        <Card>
+        <Card className="surface-card" style={{ borderRadius: 16 }}>
           <Result
             status="success"
-            title="Đã gửi đơn đăng ký"
-            subTitle={submitted.message}
+            title={<span style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>Đã gửi đơn đăng ký thành công</span>}
+            subTitle={<span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{submitted.message}</span>}
             extra={[
-              <Button type="primary" key="status" onClick={() => navigate(statusUrl)}>Tra cứu tiến độ đơn</Button>,
-              <Button key="login" onClick={() => navigate('/login')}>Về trang đăng nhập</Button>,
+              <Button type="primary" size="large" key="status" onClick={() => navigate(statusUrl)} style={{ height: 44, fontWeight: 600 }}>
+                Tra cứu tiến độ đơn
+              </Button>,
+              <Button size="large" key="login" onClick={() => navigate('/login')} style={{ height: 44 }}>
+                Về trang đăng nhập
+              </Button>,
             ]}
           >
-            <div style={{ maxWidth: 480, margin: '0 auto' }}>
-              <Line label="Mã đơn">{submitted.contractCode}</Line>
-              <Line label="Trạng thái"><Tag color="warning" style={{ margin: 0 }}>Chờ duyệt</Tag></Line>
+            <div style={{ maxWidth: 520, margin: '0 auto', background: 'var(--surface-muted)', padding: '20px 24px', borderRadius: 12, border: '1px solid var(--line)' }}>
+              <Line label="Mã đơn"><span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{submitted.contractCode}</span></Line>
+              <Line label="Trạng thái"><Tag color="warning" style={{ margin: 0, borderRadius: 6, fontWeight: 600 }}>Chờ duyệt</Tag></Line>
               <Line label="Phòng">{submitted.room.buildingName} · Phòng {roomLabelOf(submitted.room)}</Line>
               <Line label="Giường">Giường {pad2(submitted.bedNumber)}</Line>
               <Line label="Gói thuê">{CONTRACT_TERM[submitted.term].label}</Line>
-              <Divider style={{ margin: '8px 0' }} />
+              <Divider style={{ margin: '12px 0', borderColor: 'var(--line)' }} />
               <Line label="Tiền cọc">{formatCurrency(submitted.depositAmount)}</Line>
               <Line label="Tiền phòng cả kỳ">{formatCurrency(submitted.totalRoomFee)}</Line>
-              <Line label="Cần thanh toán khi được duyệt" strong>{formatCurrency(submitted.depositAmount + submitted.totalRoomFee)}</Line>
+              <div style={{ marginTop: 8, padding: '10px 14px', background: 'var(--brand-bg)', borderRadius: 8, border: '1px solid var(--brand-border)' }}>
+                <Line label="Cần thanh toán khi được duyệt" strong>{formatCurrency(submitted.depositAmount + submitted.totalRoomFee)}</Line>
+              </div>
               <Alert
-                style={{ marginTop: 12 }} type="info" showIcon
-                title={`Kết quả sẽ gửi tới ${submitted.email}`}
-                description="Khi đơn được duyệt, bạn nhận tài khoản qua email: tên đăng nhập và mật khẩu ban đầu đều là mã sinh viên, phải đổi mật khẩu ở lần đăng nhập đầu."
+                style={{ marginTop: 16, borderRadius: 10 }} type="info" showIcon
+                title={`Kết quả sẽ gửi tới email: ${submitted.email}`}
+                description="Khi đơn được duyệt, bạn sẽ nhận được thông tin tài khoản ký túc xá qua email: tên đăng nhập và mật khẩu ban đầu đều là mã sinh viên."
               />
             </div>
           </Result>
@@ -185,34 +191,38 @@ export default function PublicApplyPage() {
 
   return (
     <PublicShell>
-      <div style={{ marginBottom: 16 }}>
-        <Title level={3} style={{ margin: 0 }}>Đăng ký ở ký túc xá</Title>
-        <Text type="secondary">Không cần tài khoản. Tài khoản đăng nhập được gửi qua email khi đơn được duyệt.</Text>
+      <div style={{ marginBottom: 20 }}>
+        <Title level={3} style={{ margin: 0, fontWeight: 700, letterSpacing: '-0.02em' }}>
+          Đăng ký ở ký túc xá
+        </Title>
+        <Text type="secondary" style={{ fontSize: 14 }}>
+          Quy trình nộp đơn trực tuyến 3 bước tinh gọn. Không cần tài khoản — thông tin đăng nhập sẽ được cấp tự động sau khi duyệt.
+        </Text>
       </div>
 
-      <Card style={{ marginBottom: 16 }}>
+      <Card className="surface-card" style={{ marginBottom: 20, borderRadius: 14 }}>
         <Steps
           current={step}
           onChange={(n) => n < step && goTo(n)}
           items={[
-            { title: 'Thông tin sinh viên' },
-            { title: 'Phòng và giường', disabled: step < 1 },
-            { title: 'Gói thuê và xác nhận', disabled: step < 2 },
+            { title: 'Thông tin sinh viên', description: 'Hồ sơ & người thân' },
+            { title: 'Phòng và giường', description: 'Chọn chỗ ở phù hợp', disabled: step < 1 },
+            { title: 'Gói thuê & Xác nhận', description: 'Kỳ hạn & hoàn tất', disabled: step < 2 },
           ]}
         />
       </Card>
 
       {/* ---------- Bước 1 — luôn giữ trong cây để giá trị và lỗi trả về từ máy chủ không mất ---------- */}
-      <Card style={{ display: step === 0 ? 'block' : 'none' }}>
+      <Card className="surface-card" style={{ display: step === 0 ? 'block' : 'none', borderRadius: 14 }}>
         {existsAlert && (
           <Alert
-            type="warning" showIcon style={{ marginBottom: 16 }}
+            type="warning" showIcon style={{ marginBottom: 20, borderRadius: 10 }}
             title="Mã sinh viên này đã có đơn đăng ký hoặc đang ở ký túc xá"
-            description={<span>Xem tiến độ ở mục <Link to="/apply/status">Tra cứu đơn</Link>.</span>}
+            description={<span>Kiểm tra tiến độ xử lý hồ sơ tại mục <Link to="/apply/status" style={{ fontWeight: 600 }}>Tra cứu đơn</Link>.</span>}
           />
         )}
         <Form form={form} layout="vertical" autoComplete="off" initialValues={{ gender: undefined }}>
-          <Row gutter={16}>
+          <Row gutter={[20, 0]}>
             <Col xs={24} md={12}>
               <Form.Item
                 name="studentCode" label="Mã sinh viên"
@@ -222,25 +232,25 @@ export default function PublicApplyPage() {
                   { pattern: /^\d{10}$/, message: 'Mã sinh viên gồm đúng 10 chữ số' },
                 ]}
               >
-                <Input placeholder="VD: 2021601234" maxLength={10} inputMode="numeric" />
+                <Input placeholder="VD: 2021601234" maxLength={10} inputMode="numeric" size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
               <Form.Item name="fullName" label="Họ và tên" rules={[{ required: true, whitespace: true, message: 'Nhập họ và tên' }]}>
-                <Input placeholder="VD: Nguyễn Văn An" maxLength={100} />
+                <Input placeholder="VD: Nguyễn Văn An" maxLength={100} size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
               <Form.Item
                 name="gender" label="Giới tính" rules={[{ required: true, message: 'Chọn giới tính' }]}
-                extra="Dùng để lọc phòng: phòng nam chỉ nhận nam, phòng nữ chỉ nhận nữ (BR-01)"
+                extra="Phòng nam chỉ nhận nam, phòng nữ chỉ nhận nữ theo quy chế KTX (BR-01)"
               >
-                <Radio.Group options={GENDER_OPTIONS} />
+                <Radio.Group options={GENDER_OPTIONS} optionType="button" buttonStyle="solid" size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
               <Form.Item name="dob" label="Ngày sinh" rules={[{ required: true, message: 'Chọn ngày sinh' }]}>
-                <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} disabledDate={(d) => !d.isBefore(dayjs(), 'day')} placeholder="Chọn ngày sinh" />
+                <DatePicker size="large" format="DD/MM/YYYY" style={{ width: '100%' }} disabledDate={(d) => !d.isBefore(dayjs(), 'day')} placeholder="Chọn ngày sinh" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
@@ -251,7 +261,7 @@ export default function PublicApplyPage() {
                   { pattern: /^\d{12}$/, message: 'Số CCCD gồm đúng 12 chữ số' },
                 ]}
               >
-                <Input placeholder="VD: 001204012345" maxLength={12} inputMode="numeric" />
+                <Input placeholder="VD: 001204012345" maxLength={12} inputMode="numeric" size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
@@ -262,7 +272,7 @@ export default function PublicApplyPage() {
                   { pattern: /^0\d{9}$/, message: 'Số điện thoại gồm 10 số, bắt đầu bằng 0' },
                 ]}
               >
-                <Input placeholder="VD: 0912345678" maxLength={10} />
+                <Input placeholder="VD: 0912345678" maxLength={10} size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
@@ -271,31 +281,33 @@ export default function PublicApplyPage() {
                 extra="Nhận kết quả xét duyệt và tài khoản đăng nhập"
                 rules={[{ required: true, message: 'Nhập email' }, { type: 'email', message: 'Email không đúng định dạng' }]}
               >
-                <Input placeholder="VD: an.nguyen@gmail.com" maxLength={100} />
+                <Input placeholder="VD: an.nguyen@gmail.com" maxLength={100} size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
               <Form.Item name="faculty" label="Khoa / Viện" rules={[{ required: true, whitespace: true, message: 'Nhập khoa / viện' }]}>
-                <AutoComplete options={FACULTY_OPTIONS} placeholder="VD: Công nghệ thông tin" filterOption={(input, o) => String(o?.value ?? '').toLowerCase().includes(String(input).toLowerCase())} />
+                <AutoComplete size="large" options={FACULTY_OPTIONS} placeholder="VD: Công nghệ thông tin" filterOption={(input, o) => String(o?.value ?? '').toLowerCase().includes(String(input).toLowerCase())} />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
               <Form.Item name="className" label="Lớp" rules={[{ required: true, whitespace: true, message: 'Nhập lớp' }]}>
-                <Input placeholder="VD: KTPM01-K16" maxLength={30} />
+                <Input placeholder="VD: KTPM01-K16" maxLength={30} size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
               <Form.Item name="address" label="Địa chỉ thường trú" rules={[{ required: true, whitespace: true, message: 'Nhập địa chỉ thường trú' }]}>
-                <Input placeholder="Số nhà, xã/phường, quận/huyện, tỉnh/thành" maxLength={200} />
+                <Input placeholder="Số nhà, xã/phường, quận/huyện, tỉnh/thành" maxLength={200} size="large" />
               </Form.Item>
             </Col>
           </Row>
 
-          <Divider titlePlacement="start" style={{ marginTop: 0 }}>Người liên hệ khẩn cấp</Divider>
-          <Row gutter={16}>
+          <Divider titlePlacement="start" style={{ marginTop: 12, marginBottom: 20, borderColor: 'var(--line)' }}>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-secondary)' }}>Thông tin liên hệ khẩn cấp</span>
+          </Divider>
+          <Row gutter={[20, 0]}>
             <Col xs={24} md={8}>
               <Form.Item name="emergencyName" label="Họ tên người thân" rules={[{ required: true, whitespace: true, message: 'Nhập họ tên người thân' }]}>
-                <Input maxLength={100} />
+                <Input placeholder="VD: Nguyễn Văn Ba" maxLength={100} size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
@@ -303,82 +315,101 @@ export default function PublicApplyPage() {
                 name="emergencyPhone" label="Số điện thoại người thân"
                 rules={[{ required: true, message: 'Nhập số điện thoại người thân' }, { pattern: /^0\d{9}$/, message: 'Số điện thoại gồm 10 số, bắt đầu bằng 0' }]}
               >
-                <Input maxLength={10} />
+                <Input placeholder="VD: 0987654321" maxLength={10} size="large" />
               </Form.Item>
             </Col>
             <Col xs={24} md={8}>
               <Form.Item name="emergencyRelationship" label="Quan hệ" rules={[{ required: true, whitespace: true, message: 'Nhập quan hệ' }]}>
-                <Input placeholder="VD: Bố" maxLength={30} />
+                <Input placeholder="VD: Bố / Mẹ" maxLength={30} size="large" />
               </Form.Item>
             </Col>
           </Row>
         </Form>
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button type="primary" size="large" onClick={nextFromInfo}>Tiếp tục chọn phòng <ArrowRightOutlined /></Button>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
+          <Button type="primary" size="large" onClick={nextFromInfo} style={{ height: 44, padding: '0 24px', fontWeight: 600 }}>
+            Tiếp tục chọn phòng <ArrowRightOutlined />
+          </Button>
         </div>
       </Card>
 
       {/* ---------- Bước 2: phòng và giường ---------- */}
       {step === 1 && (
-        <Card>
+        <Card className="surface-card" style={{ borderRadius: 14 }}>
           {roomAlert && (
             <Alert
-              type="error" showIcon closable style={{ marginBottom: 16 }} title={roomAlert}
+              type="error" showIcon closable style={{ marginBottom: 16, borderRadius: 10 }} title={roomAlert}
               description="Danh sách giường đã được tải lại. Thông tin bạn đã nhập vẫn được giữ."
               onClose={() => setRoomAlert(null)}
             />
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-            <Text>Phòng dành cho sinh viên <b>{GENDER[gender]?.label.toLowerCase()}</b>, xếp theo tầng thấp trước, số phòng nhỏ trước.</Text>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16, padding: '12px 16px', background: 'var(--surface-muted)', borderRadius: 10 }}>
+            <Text style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+              Đang hiển thị phòng dành cho sinh viên <b style={{ color: 'var(--text-primary)' }}>{GENDER[gender]?.label.toLowerCase()}</b> · Ưu tiên tầng thấp trước
+            </Text>
             <Select
-              aria-label="Tòa nhà" style={{ minWidth: 180 }} value={buildingId} onChange={setBuildingId}
+              aria-label="Tòa nhà" style={{ minWidth: 200 }} value={buildingId} onChange={setBuildingId} size="middle"
               options={[{ value: 'all', label: 'Tất cả tòa nhà' }, ...buildingOptions]}
             />
           </div>
 
-          {roomsError && <Alert type="error" showIcon title={roomsError} />}
+          {roomsError && <Alert type="error" showIcon title={roomsError} style={{ borderRadius: 10 }} />}
           {!roomsError && roomsLoading && !rooms && <Skeleton active paragraph={{ rows: 6 }} />}
           {!roomsError && rooms && shown.length === 0 && <EmptyState description="Hiện không còn phòng trống phù hợp. Vui lòng quay lại sau." />}
 
-          <div style={{ display: 'grid', gap: 12, opacity: roomsLoading ? 0.6 : 1 }}>
-            {shown.map((r) => (
-              <Card
-                key={r.id} size="small" data-room={roomLabelOf(r)}
-                style={{ borderColor: choice?.roomId === r.id ? 'var(--brand)' : undefined }}
-                title={(
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span>Phòng {roomLabelOf(r)}</span>
-                    {r.id === suggestedId && <Tag color="blue" style={{ margin: 0 }}>Gợi ý</Tag>}
-                    <Text type="secondary" style={{ fontWeight: 400 }}>{r.buildingName} · Tầng {r.floor} · {r.capacity} chỗ</Text>
-                  </span>
-                )}
-                extra={<Text>{formatCurrency(r.pricePerMonth)}<Text type="secondary">/tháng</Text></Text>}
-              >
-                <BedPicker
-                  beds={r.beds}
-                  label={`Giường phòng ${roomLabelOf(r)}`}
-                  selected={choice?.roomId === r.id ? choice.bedNumber : null}
-                  onSelect={(bedNumber) => { setChoice({ roomId: r.id, bedNumber }); setRoomAlert(null); }}
-                />
-                <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 8 }}>
-                  Còn {r.availableSlots} giường nhận đơn · Tiền cọc {formatCurrency(r.depositAmount)}
-                </Text>
-              </Card>
-            ))}
+          <div style={{ display: 'grid', gap: 14, opacity: roomsLoading ? 0.6 : 1 }}>
+            {shown.map((r) => {
+              const isSelectedRoom = choice?.roomId === r.id;
+              return (
+                <Card
+                  key={r.id} size="small" data-room={roomLabelOf(r)}
+                  className="surface-card"
+                  style={{
+                    borderRadius: 12,
+                    borderColor: isSelectedRoom ? 'var(--brand)' : 'var(--line)',
+                    boxShadow: isSelectedRoom ? '0 4px 14px rgba(18, 99, 214, 0.12)' : undefined,
+                    transition: 'all 0.2s ease',
+                  }}
+                  title={(
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: 600, fontSize: 15 }}>Phòng {roomLabelOf(r)}</span>
+                      {r.id === suggestedId && <Tag color="blue" style={{ margin: 0, borderRadius: 6, fontWeight: 500 }}>Gợi ý xếp trước</Tag>}
+                      <Text type="secondary" style={{ fontWeight: 400, fontSize: 13 }}>{r.buildingName} · Tầng {r.floor} · {r.capacity} chỗ</Text>
+                    </span>
+                  )}
+                  extra={<Text strong style={{ color: 'var(--brand)', fontSize: 15 }}>{formatCurrency(r.pricePerMonth)}<Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>/tháng</Text></Text>}
+                >
+                  <BedPicker
+                    beds={r.beds}
+                    label={`Giường phòng ${roomLabelOf(r)}`}
+                    selected={isSelectedRoom ? choice.bedNumber : null}
+                    onSelect={(bedNumber) => { setChoice({ roomId: r.id, bedNumber }); setRoomAlert(null); }}
+                  />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, fontSize: 12, color: 'var(--text-secondary)' }}>
+                    <span>Còn <b>{r.availableSlots}</b> giường nhận đơn</span>
+                    <span>Tiền cọc: <b>{formatCurrency(r.depositAmount)}</b></span>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
 
-          <div style={{ marginTop: 16, padding: '10px 12px', background: '#F0F7FF', borderRadius: 8 }}>
-            <Text>
-              <InfoCircleOutlined style={{ color: 'var(--brand)' }} /> Phòng gắn nhãn <b>Gợi ý</b> là phòng được ưu tiên xếp trước; bạn vẫn chọn phòng khác được.
-              Giường "Đã có người đăng ký" đang chờ duyệt cho người khác nên không chọn được.
+          <div style={{ marginTop: 20, padding: '12px 16px', background: 'var(--brand-bg)', border: '1px solid var(--brand-border)', borderRadius: 10 }}>
+            <Text style={{ fontSize: 13, color: 'var(--brand-dark)' }}>
+              <InfoCircleOutlined style={{ color: 'var(--brand)', marginRight: 6 }} /> Phòng gắn nhãn <b>Gợi ý</b> là phòng được ưu tiên xếp trước để tối ưu chỗ ở; bạn vẫn có thể tự do chọn phòng khác nếu muốn.
             </Text>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => goTo(0)}>Sửa thông tin</Button>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              {room && <Text>Đã chọn: <b>Phòng {roomLabelOf(room)} · Giường {pad2(choice.bedNumber)}</b></Text>}
-              <Button type="primary" size="large" disabled={!room} onClick={() => goTo(2)}>Tiếp tục <ArrowRightOutlined /></Button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
+            <Button icon={<ArrowLeftOutlined />} onClick={() => goTo(0)} size="large">Sửa thông tin</Button>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+              {room && (
+                <Tag color="processing" style={{ padding: '6px 12px', fontSize: 13, borderRadius: 8 }}>
+                  Đã chọn: <b>Phòng {roomLabelOf(room)} · Giường {pad2(choice.bedNumber)}</b>
+                </Tag>
+              )}
+              <Button type="primary" size="large" disabled={!room} onClick={() => goTo(2)} style={{ height: 44, padding: '0 24px', fontWeight: 600 }}>
+                Tiếp tục <ArrowRightOutlined />
+              </Button>
             </span>
           </div>
         </Card>
@@ -386,45 +417,79 @@ export default function PublicApplyPage() {
 
       {/* ---------- Bước 3: gói thuê và xác nhận ---------- */}
       {step === 2 && room && (
-        <Row gutter={[16, 16]}>
+        <Row gutter={[20, 20]}>
           <Col xs={24} lg={14}>
-            <Card title="Gói thuê">
+            <Card title="Chọn gói thuê phòng" className="surface-card" style={{ borderRadius: 14 }}>
               <Radio.Group value={term} onChange={(e) => setTerm(e.target.value)} style={{ display: 'grid', gap: 12 }}>
-                {Object.entries(CONTRACT_TERM).map(([value, t]) => (
-                  <Radio key={value} value={value} style={{ padding: '12px 14px', border: `1px solid ${term === value ? 'var(--brand)' : 'var(--line)'}`, borderRadius: 8 }}>
-                    <Text strong>{t.label}</Text> <Text type="secondary">({t.hint})</Text>
-                    <div><Text>Tiền phòng cả kỳ: <b>{formatCurrency(room.pricePerMonth * t.months)}</b></Text></div>
-                  </Radio>
-                ))}
+                {Object.entries(CONTRACT_TERM).map(([value, t]) => {
+                  const isChecked = term === value;
+                  return (
+                    <Radio
+                      key={value}
+                      value={value}
+                      style={{
+                        padding: '14px 16px',
+                        border: `1.5px solid ${isChecked ? 'var(--brand)' : 'var(--line)'}`,
+                        background: isChecked ? 'var(--brand-bg)' : '#ffffff',
+                        borderRadius: 10,
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      <div style={{ marginLeft: 6 }}>
+                        <Text strong style={{ fontSize: 15, color: isChecked ? 'var(--brand-dark)' : 'var(--text-primary)' }}>{t.label}</Text>
+                        <Text type="secondary" style={{ marginLeft: 6, fontSize: 13 }}>({t.hint})</Text>
+                        <div style={{ marginTop: 4 }}>
+                          <Text style={{ fontSize: 13 }}>Tiền phòng cả kỳ ({t.months} tháng): <b style={{ color: 'var(--brand)' }}>{formatCurrency(room.pricePerMonth * t.months)}</b></Text>
+                        </div>
+                      </div>
+                    </Radio>
+                  );
+                })}
               </Radio.Group>
               <Alert
-                style={{ marginTop: 16 }} type="info" showIcon
-                title="Nộp đơn chưa giữ chỗ"
-                description="Cán bộ khóa giường bạn chọn khi duyệt đơn. Nếu lúc đó giường đã có người, cán bộ sẽ xếp bạn vào giường khác cùng giới tính. Tiền phòng thu trọn gói một lần sau khi duyệt (BR-02)."
+                style={{ marginTop: 20, borderRadius: 10 }} type="info" showIcon
+                title="Quy chế giữ chỗ & Thanh toán"
+                description="Cán bộ ký túc xá sẽ duyệt đơn và khóa giường chính thức. Sau khi được duyệt, sinh viên quét mã VietQR để thanh toán tiền phòng và tiền cọc theo hướng dẫn qua email."
               />
             </Card>
           </Col>
           <Col xs={24} lg={10}>
-            <Card title={<span><FileDoneOutlined style={{ color: 'var(--brand)' }} /> Xác nhận đơn</span>}>
-              <Line label="Họ và tên">{info.fullName}</Line>
-              <Line label="Mã sinh viên">{info.studentCode}</Line>
-              <Line label="Email">{info.email}</Line>
-              <Line label="Phòng">{room.buildingName} · Phòng {roomLabelOf(room)}</Line>
-              <Line label="Giường">Giường {pad2(choice.bedNumber)}</Line>
-              <Line label="Gói thuê">{CONTRACT_TERM[term].label}</Line>
-              <Divider style={{ margin: '8px 0' }} />
-              <Line label="Đơn giá">{formatCurrency(room.pricePerMonth)}/tháng</Line>
-              <Line label={`Tiền phòng ${months} tháng`}>{formatCurrency(roomFee)}</Line>
-              <Line label="Tiền cọc">{formatCurrency(room.depositAmount)}</Line>
-              <Line label="Tổng khi được duyệt" strong>{formatCurrency(roomFee + room.depositAmount)}</Line>
-              <Checkbox checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 12 }}>
-                Tôi xác nhận thông tin trên là đúng và đồng ý với nội quy ký túc xá.
+            <Card
+              title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><FileDoneOutlined style={{ color: 'var(--brand)' }} /> Tóm tắt đơn đăng ký</span>}
+              className="surface-card"
+              style={{ borderRadius: 14 }}
+            >
+              <div style={{ padding: '4px 0' }}>
+                <Line label="Họ và tên">{info.fullName}</Line>
+                <Line label="Mã sinh viên">{info.studentCode}</Line>
+                <Line label="Email">{info.email}</Line>
+                <Line label="Phòng">{room.buildingName} · Phòng {roomLabelOf(room)}</Line>
+                <Line label="Giường">Giường {pad2(choice.bedNumber)}</Line>
+                <Line label="Gói thuê">{CONTRACT_TERM[term].label}</Line>
+              </div>
+              <Divider style={{ margin: '12px 0', borderColor: 'var(--line)' }} />
+              <div style={{ padding: '4px 0' }}>
+                <Line label="Đơn giá">{formatCurrency(room.pricePerMonth)}/tháng</Line>
+                <Line label={`Tiền phòng (${months} tháng)`}>{formatCurrency(roomFee)}</Line>
+                <Line label="Tiền cọc">{formatCurrency(room.depositAmount)}</Line>
+                <div style={{ marginTop: 8, padding: '10px 12px', background: 'var(--brand-bg)', borderRadius: 8, border: '1px solid var(--brand-border)' }}>
+                  <Line label="Tổng cần thanh toán khi duyệt" strong>{formatCurrency(roomFee + room.depositAmount)}</Line>
+                </div>
+              </div>
+              <Checkbox checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 16 }}>
+                <span style={{ fontSize: 13 }}>Tôi xác nhận thông tin trên là chính xác và cam kết tuân thủ nội quy ký túc xá.</span>
               </Checkbox>
-              <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
-                <Button type="primary" size="large" block icon={<FileDoneOutlined />} disabled={!agreed} loading={submitting} onClick={submit}>
+              <div style={{ display: 'grid', gap: 10, marginTop: 20 }}>
+                <Button
+                  type="primary" size="large" block icon={<FileDoneOutlined />}
+                  disabled={!agreed} loading={submitting} onClick={submit}
+                  style={{ height: 46, fontWeight: 600, fontSize: 15 }}
+                >
                   Gửi đơn đăng ký
                 </Button>
-                <Button block icon={<ArrowLeftOutlined />} onClick={() => goTo(1)} disabled={submitting}>Chọn giường khác</Button>
+                <Button block icon={<ArrowLeftOutlined />} onClick={() => goTo(1)} disabled={submitting} size="large">
+                  Chọn phòng / giường khác
+                </Button>
               </div>
             </Card>
           </Col>

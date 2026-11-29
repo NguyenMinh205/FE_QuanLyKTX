@@ -3,11 +3,11 @@ import { bedStateOf } from '../utils/bedState';
 const pad2 = (n) => String(n).padStart(2, '0');
 
 const LOOK = {
-  selectable:  { bg: '#F0FDF4', border: '#BBF7D0', color: 'var(--success-text)', text: 'Trống' },
-  selected:    { bg: 'var(--brand)', border: 'var(--brand)', color: '#fff', text: 'Đang chọn' },
+  selectable:  { bg: 'var(--success-bg)', border: 'var(--success-border)', color: 'var(--success-text)', text: 'Trống' },
+  selected:    { bg: 'var(--brand)', border: 'var(--brand)', color: '#ffffff', text: 'Đang chọn' },
   occupied:    { bg: '#F8FAFC', border: 'var(--line)', color: 'var(--text-tertiary)', text: 'Đã có người' },
-  requested:   { bg: '#FFFBEB', border: '#FDE68A', color: 'var(--warning-text)', text: 'Đã có người đăng ký' },
-  maintenance: { bg: '#FEF2F2', border: '#FECACA', color: 'var(--danger-text)', text: 'Bảo trì' },
+  requested:   { bg: 'var(--warning-bg)', border: 'var(--warning-border)', color: 'var(--warning-text)', text: 'Đang xét duyệt' },
+  maintenance: { bg: 'var(--danger-bg)', border: 'var(--danger-border)', color: 'var(--danger-text)', text: 'Bảo trì' },
 };
 
 /**

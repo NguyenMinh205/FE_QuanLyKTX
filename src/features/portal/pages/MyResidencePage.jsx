@@ -85,70 +85,104 @@ export default function MyResidencePage() {
         />
       )}
 
-      <Row gutter={[16, 16]}>
+      <Row gutter={[20, 20]}>
         <Col xs={24} lg={12}>
-          <Card title={<span><HomeOutlined style={{ color: 'var(--brand)' }} /> Chỗ ở của tôi</span>} style={{ height: '100%' }}>
-            <div style={{ textAlign: 'center', marginBottom: 12 }}>
-              <Title level={2} style={{ margin: 0 }}>{roomLabelOf(contract.room)}</Title>
-              <Text type="secondary">{contract.room?.buildingName} · Giường {String(contract.bedNumber).padStart(2, '0')}</Text>
+          <Card
+            className="surface-card"
+            title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><HomeOutlined style={{ color: 'var(--brand)' }} /> Chỗ ở hiện tại</span>}
+            style={{ height: '100%', borderRadius: 14 }}
+          >
+            <div style={{
+              textAlign: 'center',
+              padding: '20px 16px',
+              background: 'linear-gradient(135deg, var(--brand-bg) 0%, rgba(239, 246, 255, 0.4) 100%)',
+              border: '1px solid var(--brand-border)',
+              borderRadius: 12,
+              marginBottom: 16,
+            }}>
+              <Title level={2} style={{ margin: 0, fontWeight: 700, color: 'var(--brand)', letterSpacing: '-0.02em' }}>
+                Phòng {roomLabelOf(contract.room)}
+              </Title>
+              <div style={{ marginTop: 6, display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <Tag color="blue" style={{ margin: 0, borderRadius: 6, fontWeight: 500 }}>{contract.room?.buildingName}</Tag>
+                <Tag color="cyan" style={{ margin: 0, borderRadius: 6, fontWeight: 500 }}>Tầng {contract.room?.floor}</Tag>
+                <Tag color="purple" style={{ margin: 0, borderRadius: 6, fontWeight: 600 }}>Giường {String(contract.bedNumber).padStart(2, '0')}</Tag>
+              </div>
             </div>
-            <Info label="Phòng">{contract.room?.capacity} chỗ · Tầng {contract.room?.floor}</Info>
-            <Info label={<span><TeamOutlined /> Bạn cùng phòng</span>}>
+            <Info label="Sức chứa">{contract.room?.capacity} sinh viên / phòng</Info>
+            <Info label={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><TeamOutlined style={{ color: 'var(--brand)' }} /> Bạn cùng phòng</span>}>
               {roommates.length
-                ? <Space orientation="vertical" size={2} style={{ alignItems: 'flex-end' }}>
-                  {roommates.map((m) => <Text key={m.studentCode}>{m.fullName} <Text type="secondary">({m.studentCode})</Text></Text>)}
+                ? <Space orientation="vertical" size={4} style={{ alignItems: 'flex-end' }}>
+                  {roommates.map((m) => (
+                    <div key={m.studentCode} style={{ background: 'var(--surface-muted)', padding: '2px 8px', borderRadius: 6, fontSize: 13 }}>
+                      <b>{m.fullName}</b> <Text type="secondary" style={{ fontSize: 12 }}>({m.studentCode})</Text>
+                    </div>
+                  ))}
                 </Space>
-                : <Text type="secondary">Chưa có ai khác trong phòng</Text>}
+                : <Text type="secondary">Chưa có sinh viên khác trong phòng</Text>}
             </Info>
           </Card>
         </Col>
 
         <Col xs={24} lg={12}>
           <Card
-            title={<span><FileTextOutlined style={{ color: 'var(--brand)' }} /> Hợp đồng lưu trú</span>}
+            className="surface-card"
+            title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><FileTextOutlined style={{ color: 'var(--brand)' }} /> Hợp đồng lưu trú</span>}
             extra={<StatusTag type="contract" value={contract.status} />}
-            style={{ height: '100%' }}
+            style={{ height: '100%', borderRadius: 14 }}
           >
-            <Info label="Mã hợp đồng"><Text code>{contract.contractCode}</Text></Info>
+            <Info label="Mã hợp đồng"><Text code style={{ fontWeight: 600 }}>{contract.contractCode}</Text></Info>
             <Info label="Gói thuê">{term?.label} ({term?.hint})</Info>
-            <Info label={<span><CalendarOutlined /> Thời hạn</span>}>
-              {formatDate(contract.startDate)} → {formatDate(contract.endDate)}
+            <Info label={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><CalendarOutlined /> Thời hạn</span>}>
+              <span style={{ fontWeight: 500 }}>{formatDate(contract.startDate)} → {formatDate(contract.endDate)}</span>
               {daysLeft !== null && (
-                <div>
+                <div style={{ marginTop: 2 }}>
                   {expired
-                    ? <Text type="danger" style={{ fontSize: 12 }}>Quá hạn {-daysLeft} ngày</Text>
-                    : <Text type={expiring ? 'warning' : 'secondary'} style={{ fontSize: 12 }}>Còn {daysLeft} ngày</Text>}
+                    ? <Text type="danger" style={{ fontSize: 12, fontWeight: 600 }}>Quá hạn {-daysLeft} ngày</Text>
+                    : <Text type={expiring ? 'warning' : 'secondary'} style={{ fontSize: 12, fontWeight: expiring ? 600 : 400 }}>Còn {daysLeft} ngày</Text>}
                 </div>
               )}
             </Info>
             <Info label="Đơn giá">{formatCurrency(contract.pricePerMonth)}/tháng</Info>
-            <Info label="Tiền phòng cả kỳ">{formatCurrency(contract.totalRoomFee)}</Info>
+            <Info label="Tiền phòng cả kỳ"><b style={{ color: 'var(--brand)' }}>{formatCurrency(contract.totalRoomFee)}</b></Info>
             <Info label="Tiền cọc">
-              {formatCurrency(contract.depositAmount)}
-              <div><Text type="secondary" style={{ fontSize: 12 }}>Hoàn lại tại văn phòng sau khi trả phòng</Text></div>
+              <span style={{ fontWeight: 600 }}>{formatCurrency(contract.depositAmount)}</span>
+              <div><Text type="secondary" style={{ fontSize: 12 }}>Hoàn lại khi trả phòng & tất toán công nợ</Text></div>
             </Info>
-            <Divider style={{ margin: '12px 0' }} />
+            <Divider style={{ margin: '14px 0', borderColor: 'var(--line)' }} />
             <Text type="secondary" style={{ fontSize: 13 }}>
-              Muốn trả phòng, bạn đến văn phòng KTX. Cán bộ kiểm tra công nợ và tài sản phòng, thanh lý hợp đồng rồi hoàn cọc cho bạn.
+              Thủ tục trả phòng thực hiện trực tiếp tại Văn phòng Ban Quản lý KTX để kiểm tra hiện trạng tài sản và đối soát hoàn trả cọc.
             </Text>
           </Card>
         </Col>
 
         <Col xs={24}>
           <Card
-            title={<span><DollarOutlined style={{ color: 'var(--brand)' }} /> Công nợ của bạn</span>}
-            extra={<Link to="/portal/my-invoices">Xem hóa đơn <ArrowRightOutlined /></Link>}
+            className="surface-card"
+            style={{ borderRadius: 14 }}
+            title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><DollarOutlined style={{ color: 'var(--brand)' }} /> Tình trạng công nợ</span>}
+            extra={<Link to="/portal/my-invoices" style={{ fontWeight: 500 }}>Xem tất cả hóa đơn <ArrowRightOutlined /></Link>}
           >
             {debtSummary.totalDebt > 0 ? (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: '12px 16px', background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', borderRadius: 10 }}>
                 <div>
-                  <Text type="danger" strong style={{ fontSize: 26 }}>{formatCurrency(debtSummary.totalDebt)}</Text>
-                  <div><Text type="secondary">{debtSummary.unpaidInvoiceCount} hóa đơn chưa thanh toán</Text></div>
+                  <Text type="danger" strong style={{ fontSize: 28, letterSpacing: '-0.02em', display: 'block' }}>
+                    {formatCurrency(debtSummary.totalDebt)}
+                  </Text>
+                  <Text type="secondary" style={{ fontSize: 13 }}>
+                    Bạn có <b style={{ color: 'var(--danger-text)' }}>{debtSummary.unpaidInvoiceCount}</b> hóa đơn chưa thanh toán. Vui lòng thanh toán đúng hạn.
+                  </Text>
                 </div>
-                <Button type="primary" onClick={() => navigate('/portal/my-invoices')}>Thanh toán ngay</Button>
+                <Button type="primary" danger size="large" onClick={() => navigate('/portal/my-invoices')} style={{ height: 42, fontWeight: 600 }}>
+                  Thanh toán ngay
+                </Button>
               </div>
             ) : (
-              <Text type="success">Bạn không còn khoản nào phải thanh toán.</Text>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--success-bg)', border: '1px solid var(--success-border)', borderRadius: 10 }}>
+                <Text type="success" strong style={{ fontSize: 15 }}>
+                  Tuyệt vời! Bạn không còn khoản công nợ nào cần thanh toán.
+                </Text>
+              </div>
             )}
           </Card>
         </Col>
@@ -189,16 +223,17 @@ function ResidenceHistory({ history, loading, error }) {
 
   return (
     <Card
-      title={<span><HistoryOutlined style={{ color: 'var(--brand)' }} /> Lịch sử lưu trú</span>}
-      style={{ marginTop: 16 }}
+      className="surface-card"
+      title={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><HistoryOutlined style={{ color: 'var(--brand)' }} /> Lịch sử lưu trú</span>}
+      style={{ marginTop: 20, borderRadius: 14 }}
       styles={{ body: { padding: history.length && !loading && !error ? 0 : 24 } }}
     >
       {/* Đang tải / lỗi không được hiện như "chưa có hợp đồng cũ" — dễ che mất khoản cọc chưa hoàn */}
-      {error && <Alert type="error" showIcon title="Không tải được lịch sử lưu trú" description={error} />}
+      {error && <Alert type="error" showIcon title="Không tải được lịch sử lưu trú" description={error} style={{ borderRadius: 10 }} />}
       {!error && loading && <Skeleton active paragraph={{ rows: 2 }} />}
       {!error && !loading && (history.length
         ? <Table rowKey="id" columns={columns} dataSource={history} pagination={false} scroll={{ x: 800 }} size="middle" />
-        : <Text type="secondary">Đây là lần đầu bạn ở ký túc xá — chưa có hợp đồng cũ nào.</Text>)}
+        : <div style={{ padding: 24, textAlign: 'center' }}><Text type="secondary">Đây là lần đầu bạn ở ký túc xá — chưa có hợp đồng cũ nào.</Text></div>)}
     </Card>
   );
 }
