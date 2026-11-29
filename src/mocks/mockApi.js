@@ -552,6 +552,26 @@ const roomRef = (room) => (room ? {
 const bedText = (room, bedNumber) => `giường ${String(bedNumber).padStart(2, '0')} phòng ${room.buildingCode}-${room.roomNumber}`;
 
 export const mockPublic = {
+  /** GET /public/periods/open — Danh sách đợt đăng ký KTX đang mở */
+  getOpenPeriods: async () => {
+    await delay(150);
+    return {
+      data: {
+        data: [
+          {
+            id: 'period-cs1-2026',
+            code: 'DOT-2026-CS1-HK1',
+            name: 'Đợt đăng ký KTX Cơ sở 1 — Học kỳ 1 Năm học 2026–2027',
+            campus: 'cs1',
+            campusName: 'KTX Cơ sở 1 — Cầu Diễn (Hà Nội)',
+            allowedTerms: ['6_months', '12_months'],
+            status: 'open',
+            isAcceptingNow: true,
+          },
+        ],
+      },
+    };
+  },
   /** GET /public/rooms/available?gender= — sắp theo ngăn xếp: tầng thấp → số phòng nhỏ (BR-07), không lộ tên người ở */
   getAvailableRooms: async (q = {}) => {
     await delay();

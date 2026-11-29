@@ -106,7 +106,11 @@ export default function MyResidencePage() {
               <div style={{ marginTop: 6, display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
                 <Tag color="blue" style={{ margin: 0, borderRadius: 6, fontWeight: 500 }}>{contract.room?.buildingName}</Tag>
                 <Tag color="cyan" style={{ margin: 0, borderRadius: 6, fontWeight: 500 }}>Tầng {contract.room?.floor}</Tag>
-                <Tag color="purple" style={{ margin: 0, borderRadius: 6, fontWeight: 600 }}>Giường {String(contract.bedNumber).padStart(2, '0')}</Tag>
+                {contract.bedNumber ? (
+                  <Tag color="purple" style={{ margin: 0, borderRadius: 6, fontWeight: 600 }}>Giường {String(contract.bedNumber).padStart(2, '0')}</Tag>
+                ) : (
+                  <Tag color="blue" style={{ margin: 0, borderRadius: 6, fontWeight: 600 }}>{contract.room?.capacity || 0} chỗ</Tag>
+                )}
               </div>
             </div>
             <Info label="Sức chứa">{contract.room?.capacity} sinh viên / phòng</Info>

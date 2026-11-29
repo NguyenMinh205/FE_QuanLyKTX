@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Typography, Alert, Skeleton } from 'antd';
-import { QrcodeOutlined } from '@ant-design/icons';
+import { Typography, Alert, Skeleton, Button, App } from 'antd';
+import { QrcodeOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { useApi } from '../../../../hooks/useApi';
 import { portalApi } from '../../api/portal.api';
 import { formatCurrency } from '../../../../utils/formatter';
+import { getErrorMessage } from '../../../../lib/axiosClient';
 
 const { Text } = Typography;
 
 /**
  * Ảnh QR theo chuẩn VietQR do img.vietqr.io dựng từ payload backend trả (FR-53): đúng số tiền, đúng nội dung.
- * ⚠️ Cần mạng tới img.vietqr.io; ảnh lỗi thì vẫn còn thông tin để chuyển khoản tay ngay bên dưới.
  */
 const qrImageUrl = (q) => `https://img.vietqr.io/image/${q.bankBin}-${q.accountNumber}-compact2.png`
   + `?amount=${q.amount}&addInfo=${encodeURIComponent(q.transferContent)}&accountName=${encodeURIComponent(q.accountName)}`;
@@ -21,11 +21,27 @@ const Line = ({ label, children }) => (
   </div>
 );
 
-/** Khối chuyển khoản VietQR của một hóa đơn chưa nộp. Chuyển xong hóa đơn vẫn "Chưa thanh toán" tới khi cán bộ xác nhận */
-export default function VietQrPanel({ invoice }) {
+/** Khối chuyển khoản VietQR của một hóa đơn chưa nộp kèm Sandbox Simulator để test nhanh */
+export default function VietQrPanel({ invoice, onPaid }) {
+  const { message } = App.useApp();
   const [imageFailed, setImageFailed] = useState(false);
+  const [simulating, setSimulating] = useState(false);
   const { data: qr, error } = useApi(() => portalApi.getMyInvoiceVietqr(invoice.id), [invoice.id]);
   const ready = qr && qr.amount === invoice.amount;
+
+  const handleSimulate = async () => {
+    setSimulating(true);
+    try {
+      const res = await portalApi.simulateMyInvoiceVietqr(invoice.id);
+      message.success(res.data?.message || 'Giả lập thanh toán VietQR thành công! Hóa đơn đã được gạch nợ.');
+      if (onPaid) onPaid();
+      else window.location.reload();
+    } catch (err) {
+      message.error(getErrorMessage(err));
+    } finally {
+      setSimulating(false);
+    }
+  };
 
   return (
     <div style={{
@@ -35,14 +51,27 @@ export default function VietQrPanel({ invoice }) {
       background: '#FFFFFF',
       boxShadow: 'var(--shadow-card)',
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-        <div style={{
-          width: 30, height: 30, borderRadius: 8, background: 'var(--brand-soft)',
-          color: 'var(--brand)', display: 'grid', placeItems: 'center', fontSize: 16,
-        }}>
-          <QrcodeOutlined />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{
+            width: 30, height: 30, borderRadius: 8, background: 'var(--brand-soft)',
+            color: 'var(--brand)', display: 'grid', placeItems: 'center', fontSize: 16,
+          }}>
+            <QrcodeOutlined />
+          </div>
+          <Text strong style={{ fontSize: 15, color: 'var(--text-primary)' }}>Chuyển khoản bằng mã VietQR</Text>
         </div>
-        <Text strong style={{ fontSize: 15, color: 'var(--text-primary)' }}>Chuyển khoản bằng mã VietQR</Text>
+
+        <Button
+          type="dashed"
+          size="small"
+          icon={<ThunderboltOutlined style={{ color: '#F59E0B' }} />}
+          onClick={handleSimulate}
+          loading={simulating}
+          style={{ fontSize: 12 }}
+        >
+          Giả lập thanh toán (Demo/Test)
+        </Button>
       </div>
 
       {error && <Alert type="error" showIcon title={error} style={{ marginTop: 12 }} />}
@@ -57,7 +86,7 @@ export default function VietQrPanel({ invoice }) {
               <Alert type="warning" showIcon title="Không tải được ảnh QR" description="Chuyển khoản tay theo thông tin bên cạnh, nhớ ghi đúng nội dung." />
             ) : (
               <img
-                src={qrImageUrl(qr)}
+                src={qr.qrImageUrl || qrImageUrl(qr)}
                 alt={`Mã VietQR ${formatCurrency(qr.amount)}`}
                 width={200}
                 style={{ maxWidth: '100%', height: 'auto', display: 'block', margin: '0 auto', borderRadius: 8 }}
@@ -89,7 +118,7 @@ export default function VietQrPanel({ invoice }) {
               <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{qr.accountName}</span>
             </Line>
             <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 12, lineHeight: 1.45 }}>
-              Giữ nguyên số tiền và nội dung để văn phòng đối chiếu. Hóa đơn chuyển sang Đã thanh toán khi cán bộ xác nhận đã nhận tiền.
+              Giữ nguyên số tiền và nội dung để hệ thống tự động gạch nợ. Quét QR hoặc bấm nút Giả lập thanh toán bên trên để kiểm thử tự động.
             </Text>
           </div>
         </div>

@@ -2,16 +2,22 @@ import axiosClient from '../../../lib/axiosClient';
 import { mockContracts } from '../../../mocks/mockApi';
 import { USE_MOCK } from '../../../lib/env';
 
-/** Đơn đăng ký là hợp đồng `pending` (API.md §6). Đơn mới nộp ở cổng công khai — xem features/apply */
+/** Quản lý đơn đăng ký và hợp đồng (API.md §6) */
 export const contractApi = {
-  getList:     (params)   => (USE_MOCK ? mockContracts.getList(params)        : axiosClient.get('/contracts', { params })),
-  getById:     (id)       => (USE_MOCK ? mockContracts.getById(id)            : axiosClient.get(`/contracts/${id}`)),
-  /** Không có body — trả phòng tại văn phòng (FR-34). 422 OUTSTANDING_INVOICES kèm `data.invoices` (BR-04) */
-  terminate:   (id)       => (USE_MOCK ? mockContracts.terminate(id)          : axiosClient.patch(`/contracts/${id}/terminate`)),
-  /** Không có body — xác nhận đã trả cọc, chỉ sau thanh lý (FR-35, BR-08) */
-  refundDeposit: (id)     => (USE_MOCK ? mockContracts.refundDeposit(id)      : axiosClient.patch(`/contracts/${id}/deposit-refund`)),
-  /** { roomId?, bedNumber? } — bỏ trống là khóa đúng giường sinh viên đã chọn (FR-32) */
-  approve:     (id, data) => (USE_MOCK ? mockContracts.approve(id, data)      : axiosClient.patch(`/contracts/${id}/approve`, data)),
-  /** { reason } */
-  reject:      (id, data) => (USE_MOCK ? mockContracts.reject(id, data)       : axiosClient.patch(`/contracts/${id}/reject`, data)),
+  getList:               (params)     => (USE_MOCK ? mockContracts.getList(params)        : axiosClient.get('/contracts', { params })),
+  getById:               (id)         => (USE_MOCK ? mockContracts.getById(id)            : axiosClient.get(`/contracts/${id}`)),
+  /** Hủy hàng loạt toàn bộ đơn pending_payment đã quá hạn */
+  cancelOverdue:         ()           => (USE_MOCK ? Promise.resolve({ data: { message: 'Đã hủy đơn quá hạn' } }) : axiosClient.post('/contracts/cancel-overdue')),
+  /** Cán bộ hủy 1 đơn pending_payment { reason } */
+  cancelPendingPayment:  (id, data)   => (USE_MOCK ? mockContracts.reject(id, data)      : axiosClient.patch(`/contracts/${id}/cancel`, data)),
+  /** Quét mã QR Check-in bàn giao phòng { checkinCode } */
+  checkinQr:             (data)       => (USE_MOCK ? Promise.resolve({ data: { message: 'Check-in thành công' } }) : axiosClient.post('/contracts/checkin-qr', data)),
+  /** Trả phòng tại văn phòng (FR-34) */
+  terminate:             (id)         => (USE_MOCK ? mockContracts.terminate(id)          : axiosClient.patch(`/contracts/${id}/terminate`)),
+  /** Quyết toán hoàn cọc (FR-35, BR-08) { deductions?: [{ description, amount }] } */
+  refundDeposit:         (id, data)   => (USE_MOCK ? mockContracts.refundDeposit(id)      : axiosClient.patch(`/contracts/${id}/deposit-refund`, data)),
+  /** Khóa phòng/giường khi duyệt đơn */
+  approve:               (id, data)   => (USE_MOCK ? mockContracts.approve(id, data)      : axiosClient.patch(`/contracts/${id}/approve`, data)),
+  /** Từ chối đơn { reason } */
+  reject:                (id, data)   => (USE_MOCK ? mockContracts.reject(id, data)       : axiosClient.patch(`/contracts/${id}/reject`, data)),
 };

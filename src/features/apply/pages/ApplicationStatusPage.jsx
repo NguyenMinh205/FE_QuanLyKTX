@@ -123,7 +123,7 @@ export default function ApplicationStatusPage() {
             <div style={{ display: 'grid', gap: 4, marginBottom: 16 }}>
               <Line label="Thời điểm nộp đơn">{formatDateTime(app.submittedAt)}</Line>
               <Line label="Phòng đăng ký">{app.room?.buildingName} · Phòng {roomLabelOf(app.room)}</Line>
-              <Line label="Vị trí giường">Giường {pad2(app.bedNumber)}</Line>
+              {app.bedNumber ? <Line label="Vị trí giường">Giường {pad2(app.bedNumber)}</Line> : (app.room?.capacity ? <Line label="Sức chứa">{app.room.capacity} chỗ</Line> : null)}
               <Line label="Gói thời hạn thuê">{CONTRACT_TERM[app.term]?.label} ({CONTRACT_TERM[app.term]?.hint})</Line>
               {approved && <Line label="Thời hạn hợp đồng">{formatDate(app.startDate)} → {formatDate(app.endDate)}</Line>}
             </div>

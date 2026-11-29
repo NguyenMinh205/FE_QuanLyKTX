@@ -60,6 +60,9 @@ export default function PublicApplyPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(null);
 
+  const { data: openPeriods } = useApi(() => applyApi.getOpenPeriods(), []);
+  const activePeriod = Array.isArray(openPeriods) ? openPeriods[0] : (openPeriods?.items?.[0] || null);
+
   const gender = info?.gender;
   const { data: rooms, loading: roomsLoading, error: roomsError } = useApi(
     () => (step >= 1 && gender ? applyApi.getAvailableRooms({ gender, limit: 100 }) : EMPTY_LIST),
@@ -120,6 +123,7 @@ export default function PublicApplyPage() {
         faculty: v.faculty.trim(),
         className: v.className.trim(),
         emergencyContact: { name: v.emergencyName.trim(), phone: v.emergencyPhone.trim(), relationship: v.emergencyRelationship.trim() },
+        periodId: activePeriod?.id || activePeriod?._id || undefined,
         roomId: choice.roomId,
         bedNumber: choice.bedNumber,
         term,
@@ -214,6 +218,13 @@ export default function PublicApplyPage() {
 
       {/* ---------- Bước 1 — luôn giữ trong cây để giá trị và lỗi trả về từ máy chủ không mất ---------- */}
       <Card className="surface-card" style={{ display: step === 0 ? 'block' : 'none', borderRadius: 14 }}>
+        {activePeriod && (
+          <Alert
+            type="info" showIcon style={{ marginBottom: 16, borderRadius: 10 }}
+            title={<span style={{ fontWeight: 600 }}>Đang mở tiếp nhận: {activePeriod.name}</span>}
+            description={`${activePeriod.campusName || 'KTX HaUI Cơ sở 1'} · Học kỳ 2026–2027`}
+          />
+        )}
         {existsAlert && (
           <Alert
             type="warning" showIcon style={{ marginBottom: 20, borderRadius: 10 }}

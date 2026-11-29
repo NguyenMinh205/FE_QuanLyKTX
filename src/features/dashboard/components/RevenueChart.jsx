@@ -61,7 +61,8 @@ export default function RevenueChart() {
   const thisYear = dayjs().year();
   const [year, setYear] = useState(thisYear);
   const { data, loading, error } = useApi(() => dashboardApi.getRevenue({ year }), [year]);
-  const rows = fillMonths(data || []);
+  const rawList = Array.isArray(data) ? data : (data?.items || []);
+  const rows = fillMonths(rawList);
   const sum = (k) => rows.reduce((t, r) => t + r[k], 0);
 
   const columns = [

@@ -45,7 +45,7 @@ export default function ApplicationListItem({ app, selected, onSelect }) {
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12 }}>
-        <Text style={{ fontSize: 13, color: 'var(--brand)', fontWeight: 600 }}>{roomTextOf(app.room)} · Giường {pad2(app.bedNumber)}</Text>
+        <Text style={{ fontSize: 13, color: 'var(--brand)', fontWeight: 600 }}>{roomTextOf(app.room)}{app.bedNumber ? ` · Giường ${pad2(app.bedNumber)}` : ''}</Text>
         <Tag style={{ margin: 0 }}>{CONTRACT_TERM[app.term]?.label}</Tag>
         <Text type="secondary" style={{ fontSize: 12, marginLeft: 'auto' }}>
           {app.status === 'pending' ? `Nộp ${formatDateTime(app.createdAt)}` : `Từ chối ${formatDate(app.reviewedAt)}`}

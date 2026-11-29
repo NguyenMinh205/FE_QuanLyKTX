@@ -37,16 +37,28 @@ function ChartTooltip({ active, payload }) {
 
 /** FR-71 Lấp đầy theo tòa — biểu đồ thanh chồng + bảng số để cán bộ điều phối xếp phòng (GET /dashboard/occupancy) */
 export default function OccupancyChart({ data, loading, error }) {
-  const rows = (data || []).map((b) => ({
-    ...b,
-    total: b.totalBeds,
-    label: `${rateText({ ...b, total: b.totalBeds })} · ${b.occupied}/${b.totalBeds - b.maintenance} giường`,
-  }));
+  const rawList = Array.isArray(data) ? data : (data?.buildings || []);
+  const rows = rawList.map((b) => {
+    const total = b.totalBeds ?? b.totalCapacity ?? b.total ?? 0;
+    const maintenance = b.maintenance ?? 0;
+    const occupied = b.occupied ?? 0;
+    const available = b.available ?? Math.max(0, total - occupied - maintenance);
+    const usable = Math.max(0, total - maintenance);
+    return {
+      ...b,
+      total,
+      totalBeds: total,
+      occupied,
+      available,
+      maintenance,
+      label: `${rateText({ ...b, total, maintenance, occupied })} · ${occupied}/${usable} chỗ`,
+    };
+  });
 
   const columns = [
     { title: 'Tòa', dataIndex: 'buildingName', render: (v) => <Text strong>{v}</Text> },
     { title: 'Phòng', dataIndex: 'totalRooms', align: 'right' },
-    { title: 'Giường', dataIndex: 'totalBeds', align: 'right' },
+    { title: 'Chỗ ở', dataIndex: 'totalBeds', align: 'right' },
     { title: 'Đã có người', dataIndex: 'occupied', align: 'right' },
     { title: 'Còn trống', dataIndex: 'available', align: 'right', render: (v) => <Text strong style={{ color: v ? 'var(--success-text)' : undefined }}>{v}</Text> },
     { title: 'Bảo trì', dataIndex: 'maintenance', align: 'right' },

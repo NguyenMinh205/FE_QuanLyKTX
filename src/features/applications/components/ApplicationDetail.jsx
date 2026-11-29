@@ -209,7 +209,7 @@ export default function ApplicationDetail({ contractId, canReview, onProcessed }
           <Field label="Mã đơn">{c.contractCode}</Field>
           <Field label="Nộp lúc">{formatDateTime(c.createdAt)}</Field>
           <Field label="Gói thuê">{CONTRACT_TERM[c.term]?.label} ({CONTRACT_TERM[c.term]?.hint})</Field>
-          <Field label="Sinh viên chọn">{roomTextOf(c.room)} · Giường {pad2(c.bedNumber)}</Field>
+          <Field label="Sinh viên chọn">{roomTextOf(c.room)}{c.bedNumber ? ` · Giường ${pad2(c.bedNumber)}` : ''}</Field>
         </div>
         {c.status === 'rejected' && (
           <Alert
@@ -234,7 +234,7 @@ export default function ApplicationDetail({ contractId, canReview, onProcessed }
           {!bedAlert && roomReady && roomId === requestedRoomId && !requestedFree && !target?.bedNumber && (
             <Alert
               style={{ marginTop: 16 }} type="warning" showIcon
-              title={`Giường ${pad2(c.bedNumber)} sinh viên chọn đã có người nhận`}
+              title={c.bedNumber ? `Giường ${pad2(c.bedNumber)} sinh viên chọn đã có người nhận` : 'Phòng sinh viên chọn đã hết chỗ'}
               description="Chọn giường khác trong phòng này hoặc đổi sang phòng khác cùng giới tính."
             />
           )}

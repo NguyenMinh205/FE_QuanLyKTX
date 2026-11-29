@@ -51,7 +51,7 @@ export default function NoResidenceHome() {
               Kết quả xét duyệt sẽ được gửi qua email. Hóa đơn lưu trú sẽ được tạo sau khi đơn được duyệt.
             </Text>
             <div style={{ marginTop: 14, maxWidth: 520, background: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid var(--warning-border)' }}>
-              <InfoRow label="Phòng đăng ký">{latest.room?.buildingName} · Phòng {roomLabelOf(latest.room)} · Giường {pad2(latest.bedNumber)}</InfoRow>
+              <InfoRow label="Phòng đăng ký">{latest.room?.buildingName} · Phòng {roomLabelOf(latest.room)}{latest.bedNumber ? ` · Giường ${pad2(latest.bedNumber)}` : ''}</InfoRow>
               <InfoRow label="Gói thuê">{CONTRACT_TERM[latest.term]?.label}</InfoRow>
               <InfoRow label="Thời gian nộp">{formatDateTime(latest.createdAt)}</InfoRow>
               <InfoRow label="Cần thanh toán khi được duyệt"><b style={{ color: 'var(--brand)' }}>{formatCurrency(latest.depositAmount + latest.totalRoomFee)}</b></InfoRow>

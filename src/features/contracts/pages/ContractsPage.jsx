@@ -75,7 +75,7 @@ export default function ContractsPage() {
       // Hai dòng như cột Sinh viên: phòng · giường phụ — viết liền một dòng thì bị bẻ giữa "Giường / 01"
       title: 'Chỗ ở', key: 'place', width: 140,
       render: (_, c) => (c.room
-        ? <><div>{roomLabelOf(c.room)}</div><Text type="secondary" style={{ fontSize: 12 }}>Giường {String(c.bedNumber).padStart(2, '0')}</Text></>
+        ? <><div>{roomLabelOf(c.room)}</div><Text type="secondary" style={{ fontSize: 12 }}>{c.bedNumber ? `Giường ${String(c.bedNumber).padStart(2, '0')}` : `${c.room.capacity || 0} chỗ`}</Text></>
         : '—'),
     },
     {
