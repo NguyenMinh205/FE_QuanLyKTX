@@ -103,19 +103,19 @@ export default function CollectPaymentModal({ invoiceId, open, onClose }) {
 
       {!receipt && ready && (
         <>
-          <div style={{ background: '#F5F7FA', borderRadius: 10, padding: '12px 16px', margin: '8px 0 16px', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ background: 'var(--surface-muted)', border: '1px solid var(--line)', borderRadius: 12, padding: '14px 18px', margin: '8px 0 16px', display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ minWidth: 0 }}>
-              <div><Text strong>{subject.name}</Text> {subject.sub && <Text type="secondary">({subject.sub})</Text>}</div>
-              <Text type="secondary" style={{ fontSize: 13 }}><FileTextOutlined /> {inv.invoiceCode} · {inv.description}</Text>
+              <div><Text strong style={{ fontSize: 14 }}>{subject.name}</Text> {subject.sub && <Text type="secondary">({subject.sub})</Text>}</div>
+              <Text type="secondary" style={{ fontSize: 13 }}><FileTextOutlined style={{ color: 'var(--brand)', marginRight: 4 }} /> {inv.invoiceCode} · {inv.description}</Text>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <Text strong style={{ fontSize: 20, color: '#CF1322' }}>{formatCurrency(inv.amount)}</Text>
+              <Text strong style={{ fontSize: 20, color: 'var(--danger-text)', letterSpacing: '-0.02em' }}>{formatCurrency(inv.amount)}</Text>
               <div><Text type={isPastDue(inv) ? 'danger' : 'secondary'} style={{ fontSize: 12 }}>Hạn {formatDate(inv.dueDate)}</Text></div>
             </div>
           </div>
 
-          {inv.status !== 'unpaid' && <Alert type="info" showIcon title="Hóa đơn này đã được thanh toán" style={{ marginBottom: 16 }} />}
-          {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
+          {inv.status !== 'unpaid' && <Alert type="info" showIcon title="Hóa đơn này đã được thanh toán" style={{ marginBottom: 16, borderRadius: 10 }} />}
+          {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16, borderRadius: 10 }} />}
 
           <Form form={form} layout="vertical" onFinish={submit} initialValues={{ method: 'cash' }} disabled={inv.status !== 'unpaid'}>
             <Form.Item name="method" label="Hình thức" required>

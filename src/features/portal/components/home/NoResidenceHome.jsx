@@ -39,20 +39,22 @@ export default function NoResidenceHome() {
 
   if (latest?.status === 'pending') {
     return (
-      <Card style={{ borderColor: '#FFD591', background: '#FFFBF0' }}>
+      <Card className="surface-card" style={{ borderColor: 'var(--warning-border)', background: 'var(--warning-bg)', borderRadius: 14 }}>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <IconBox bg="#FFE7BA"><ClockCircleOutlined style={{ fontSize: 22, color: '#D46B08' }} /></IconBox>
+          <IconBox bg="#FEF3C7"><ClockCircleOutlined style={{ fontSize: 22, color: 'var(--warning-text)' }} /></IconBox>
           <div style={{ flex: 1, minWidth: 260 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <Title level={4} style={{ margin: 0 }}>Đơn đăng ký đang chờ duyệt</Title>
-              <Tag color="warning" style={{ margin: 0 }}>{latest.contractCode}</Tag>
+              <Title level={4} style={{ margin: 0, fontWeight: 700 }}>Đơn đăng ký đang chờ duyệt</Title>
+              <Tag color="warning" style={{ margin: 0, borderRadius: 6, fontWeight: 600 }}>{latest.contractCode}</Tag>
             </div>
-            <Text type="secondary">Kết quả được gửi qua email. Hóa đơn chỉ tạo sau khi đơn được duyệt.</Text>
-            <div style={{ marginTop: 12, maxWidth: 520 }}>
-              <InfoRow label="Phòng">{latest.room?.buildingName} · Phòng {roomLabelOf(latest.room)} · Giường {pad2(latest.bedNumber)}</InfoRow>
+            <Text type="secondary" style={{ fontSize: 13, marginTop: 4, display: 'block' }}>
+              Kết quả xét duyệt sẽ được gửi qua email. Hóa đơn lưu trú sẽ được tạo sau khi đơn được duyệt.
+            </Text>
+            <div style={{ marginTop: 14, maxWidth: 520, background: '#FFFFFF', padding: '12px 16px', borderRadius: 10, border: '1px solid var(--warning-border)' }}>
+              <InfoRow label="Phòng đăng ký">{latest.room?.buildingName} · Phòng {roomLabelOf(latest.room)} · Giường {pad2(latest.bedNumber)}</InfoRow>
               <InfoRow label="Gói thuê">{CONTRACT_TERM[latest.term]?.label}</InfoRow>
-              <InfoRow label="Nộp lúc">{formatDateTime(latest.createdAt)}</InfoRow>
-              <InfoRow label="Cần thanh toán khi được duyệt">{formatCurrency(latest.depositAmount + latest.totalRoomFee)}</InfoRow>
+              <InfoRow label="Thời gian nộp">{formatDateTime(latest.createdAt)}</InfoRow>
+              <InfoRow label="Cần thanh toán khi được duyệt"><b style={{ color: 'var(--brand)' }}>{formatCurrency(latest.depositAmount + latest.totalRoomFee)}</b></InfoRow>
             </div>
           </div>
         </div>
@@ -62,15 +64,15 @@ export default function NoResidenceHome() {
 
   if (latest?.status === 'rejected') {
     return (
-      <Card style={{ borderColor: '#FFA39E', background: '#FFF1F0' }}>
+      <Card className="surface-card" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-bg)', borderRadius: 14 }}>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-          <IconBox bg="#FFCCC7"><CloseCircleOutlined style={{ fontSize: 22, color: '#CF1322' }} /></IconBox>
+          <IconBox bg="#FEE2E2"><CloseCircleOutlined style={{ fontSize: 22, color: 'var(--danger-text)' }} /></IconBox>
           <div style={{ flex: 1, minWidth: 260 }}>
-            <Title level={4} style={{ margin: 0 }}>Đơn đăng ký {latest.contractCode} đã bị từ chối</Title>
-            <Text type="secondary">Xử lý lúc {formatDateTime(latest.reviewedAt)}</Text>
-            <div style={{ marginTop: 8 }}><Text strong>Lý do:</Text> <Text>{latest.rejectionReason || '—'}</Text></div>
+            <Title level={4} style={{ margin: 0, fontWeight: 700 }}>Đơn đăng ký {latest.contractCode} đã bị từ chối</Title>
+            <Text type="secondary" style={{ fontSize: 13 }}>Xử lý lúc {formatDateTime(latest.reviewedAt)}</Text>
+            <div style={{ marginTop: 8 }}><Text strong>Lý do từ chối:</Text> <Text>{latest.rejectionReason || '—'}</Text></div>
           </div>
-          <Button type="primary" onClick={() => navigate('/apply')}>Nộp đơn mới</Button>
+          <Button type="primary" size="large" onClick={() => navigate('/apply')} style={{ fontWeight: 600 }}>Nộp đơn mới</Button>
         </div>
       </Card>
     );
@@ -78,20 +80,20 @@ export default function NoResidenceHome() {
 
   const ended = latest?.status === 'terminated';
   return (
-    <Card styles={{ body: { padding: 32 } }} style={{ background: 'linear-gradient(135deg, #1677FF 0%, #4096FF 100%)', border: 'none' }}>
+    <Card className="surface-card" styles={{ body: { padding: 32 } }} style={{ background: 'linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)', border: 'none', borderRadius: 16 }}>
       <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ width: 64, height: 64, borderRadius: 16, background: 'rgba(255,255,255,0.18)', display: 'grid', placeItems: 'center' }}>
           <HomeOutlined style={{ fontSize: 30, color: '#fff' }} />
         </div>
         <div style={{ flex: 1, minWidth: 260 }}>
-          <Title level={3} style={{ margin: 0, color: '#fff' }}>Bạn chưa có chỗ ở tại ký túc xá</Title>
-          <Text style={{ color: 'rgba(255,255,255,0.85)' }}>
+          <Title level={3} style={{ margin: 0, color: '#fff', fontWeight: 700, letterSpacing: '-0.02em' }}>Bạn chưa có chỗ ở tại ký túc xá</Title>
+          <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14, marginTop: 4, display: 'block' }}>
             {ended ? `Hợp đồng ${latest.contractCode} đã kết thúc ngày ${formatDate(latest.terminatedAt || latest.endDate)}. ` : ''}
-            Muốn ở kỳ tiếp theo, bạn nộp đơn mới bằng mã sinh viên hiện tại.
+            Muốn lưu trú trong kỳ học mới, bạn vui lòng nộp đơn đăng ký phòng trực tuyến.
           </Text>
           {ended && (
-            <div style={{ marginTop: 8 }}>
-              <Tag color={latest.isDepositRefunded ? 'success' : 'warning'} style={{ margin: 0 }}>
+            <div style={{ marginTop: 10 }}>
+              <Tag color={latest.isDepositRefunded ? 'success' : 'warning'} style={{ margin: 0, borderRadius: 6, fontWeight: 500 }}>
                 {latest.isDepositRefunded
                   ? `Đã nhận lại cọc ngày ${formatDate(latest.depositRefundedAt)}`
                   : `Chưa nhận lại cọc ${formatCurrency(latest.depositAmount)} — đến văn phòng KTX để nhận`}
@@ -99,11 +101,11 @@ export default function NoResidenceHome() {
             </div>
           )}
         </div>
-        <div style={{ display: 'grid', gap: 8 }}>
-          <Button size="large" onClick={() => navigate('/apply')} style={{ fontWeight: 600 }}>
-            Nộp đơn đăng ký <ArrowRightOutlined />
+        <div style={{ display: 'grid', gap: 10 }}>
+          <Button size="large" onClick={() => navigate('/apply')} style={{ fontWeight: 600, height: 44, color: 'var(--brand)', background: '#FFFFFF', border: 'none' }}>
+            Nộp đơn đăng ký phòng <ArrowRightOutlined />
           </Button>
-          <Button type="link" icon={<SearchOutlined />} onClick={() => navigate('/apply/status')} style={{ color: '#fff' }}>Tra cứu đơn</Button>
+          <Button type="link" icon={<SearchOutlined />} onClick={() => navigate('/apply/status')} style={{ color: '#fff', fontSize: 13 }}>Tra cứu đơn đã nộp</Button>
         </div>
       </div>
     </Card>

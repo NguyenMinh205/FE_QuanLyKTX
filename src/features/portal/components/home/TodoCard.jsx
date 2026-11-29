@@ -32,13 +32,14 @@ export default function TodoCard({ items }) {
   if (!items.length) {
     return (
       <Card
-        style={{ background: '#F0FDF4', borderColor: '#BBF7D0' }}
+        className="surface-card"
+        style={{ background: 'var(--success-bg)', borderColor: 'var(--success-border)', borderRadius: 14 }}
         styles={{ body: { padding: '16px 20px' } }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <CheckCircleFilled style={{ color: '#10B981', fontSize: 18 }} />
-          <Text style={{ color: 'var(--success-text)', fontWeight: 500 }}>
-            Bạn không có khoản nào cần nộp và hợp đồng chưa tới hạn.
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <CheckCircleFilled style={{ color: 'var(--success)', fontSize: 20 }} />
+          <Text style={{ color: 'var(--success-text)', fontWeight: 500, fontSize: 14 }}>
+            Tuyệt vời! Bạn không có khoản công nợ nào cần nộp và hợp đồng vẫn còn thời hạn dài.
           </Text>
         </div>
       </Card>
@@ -47,6 +48,8 @@ export default function TodoCard({ items }) {
 
   return (
     <Card
+      className="surface-card"
+      style={{ borderRadius: 14 }}
       title={<span style={{ fontWeight: 600, fontSize: 16 }}>Việc cần làm ({items.length})</span>}
       styles={{ body: { padding: '4px 20px' } }}
     >

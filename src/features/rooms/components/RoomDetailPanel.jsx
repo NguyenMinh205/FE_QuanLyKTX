@@ -13,8 +13,8 @@ const { Text } = Typography;
 
 const BED_STYLE = {
   occupied:    { bg: '#F8FAFC', border: 'var(--line)', badgeBg: '#E2E8F0', badgeColor: '#475569' },
-  available:   { bg: '#F0FDF4', border: '#BBF7D0', badgeBg: '#10B981', badgeColor: '#fff' },
-  maintenance: { bg: '#FEF2F2', border: '#FECACA', badgeBg: '#EF4444', badgeColor: '#fff' },
+  available:   { bg: 'var(--success-bg)', border: 'var(--success-border)', badgeBg: 'var(--success)', badgeColor: '#ffffff' },
+  maintenance: { bg: 'var(--danger-bg)', border: 'var(--danger-border)', badgeBg: 'var(--danger)', badgeColor: '#ffffff' },
 };
 
 /** Một hàng giường, chỉ để xem: sinh viên chọn giường khi nộp đơn, cán bộ xác nhận lúc duyệt (FR-30, FR-32) */

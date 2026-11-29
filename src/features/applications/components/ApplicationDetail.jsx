@@ -173,7 +173,7 @@ export default function ApplicationDetail({ contractId, canReview, onProcessed }
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       {/* ---------- Sinh viên ---------- */}
-      <Card>
+      <Card className="surface-card" style={{ borderRadius: 14 }}>
         <SectionTitle icon={<IdcardOutlined style={{ color: 'var(--brand)' }} />} extra={<StatusTag type="contract" value={c.status} />}>
           Thông tin sinh viên
         </SectionTitle>
@@ -203,7 +203,7 @@ export default function ApplicationDetail({ contractId, canReview, onProcessed }
       </Card>
 
       {/* ---------- Đơn ---------- */}
-      <Card>
+      <Card className="surface-card" style={{ borderRadius: 14 }}>
         <SectionTitle icon={<FileTextOutlined style={{ color: 'var(--brand)' }} />}>Đơn đăng ký</SectionTitle>
         <div style={{ ...GRID, marginTop: 16 }}>
           <Field label="Mã đơn">{c.contractCode}</Field>
@@ -213,7 +213,7 @@ export default function ApplicationDetail({ contractId, canReview, onProcessed }
         </div>
         {c.status === 'rejected' && (
           <Alert
-            style={{ marginTop: 16 }} type="error" showIcon title="Lý do từ chối"
+            style={{ marginTop: 16, borderRadius: 10 }} type="error" showIcon title="Lý do từ chối"
             description={`${c.rejectionReason || '—'} · ${formatDateTime(c.reviewedAt)}${c.approvedByName ? ` · ${c.approvedByName}` : ''}`}
           />
         )}
@@ -221,7 +221,7 @@ export default function ApplicationDetail({ contractId, canReview, onProcessed }
 
       {/* ---------- Xếp giường ---------- */}
       {isPending && (
-        <Card>
+        <Card className="surface-card" style={{ borderRadius: 14 }}>
           <SectionTitle icon={<HomeOutlined style={{ color: 'var(--brand)' }} />}>Giường sẽ khóa khi duyệt</SectionTitle>
 
           {bedAlert && (
@@ -288,8 +288,9 @@ export default function ApplicationDetail({ contractId, canReview, onProcessed }
       {/* ---------- Thanh hành động ---------- */}
       {isPending && canReview && (
         <Card
-          style={{ position: 'sticky', bottom: 0, zIndex: 2, boxShadow: '0 -4px 12px rgba(0,0,0,0.06)' }}
-          styles={{ body: { padding: '12px 16px' } }}
+          className="surface-card"
+          style={{ position: 'sticky', bottom: 0, zIndex: 2, boxShadow: '0 -4px 14px rgba(0,0,0,0.06)', borderRadius: 14 }}
+          styles={{ body: { padding: '14px 18px' } }}
         >
           {actionError && <Alert type="error" showIcon title={actionError} closable onClose={() => setActionError(null)} style={{ marginBottom: 12 }} />}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
