@@ -18,6 +18,7 @@ import DashboardPage from '../features/dashboard/pages/DashboardPage';
 import PeriodsPage from '../features/periods/pages/PeriodsPage';
 import StudentsPage from '../features/students/pages/StudentsPage';
 import UsersPage from '../features/users/pages/UsersPage';
+import AuditLogsPage from '../features/audit/pages/AuditLogsPage';
 import RoomsPage from '../features/rooms/pages/RoomsPage';
 import BuildingsPage from '../features/rooms/pages/BuildingsPage';
 import ContractsPage from '../features/contracts/pages/ContractsPage';
@@ -79,6 +80,7 @@ export default function AppRoutes() {
       {/* ---------- Quản trị hệ thống: chỉ admin ---------- */}
       <Route element={<RoleRoute allowed={[ADMIN]}><AdminLayout /></RoleRoute>}>
         <Route path="/admin/users" element={<UsersPage />} />
+        <Route path="/admin/audit-logs" element={<AuditLogsPage />} />
       </Route>
 
       {/* ---------- Cổng sinh viên: chỉ student ---------- */}

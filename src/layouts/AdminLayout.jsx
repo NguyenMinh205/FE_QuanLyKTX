@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Layout, Menu, Dropdown, Grid, Drawer, Button, ConfigProvider, Typography, Tooltip, Badge } from 'antd';
 import {
   DashboardOutlined, TeamOutlined, BankOutlined, AppstoreOutlined, FileTextOutlined,
-  ThunderboltOutlined, FileDoneOutlined, WalletOutlined, SettingOutlined,
+  ThunderboltOutlined, FileDoneOutlined, WalletOutlined, SettingOutlined, AuditOutlined,
   LogoutOutlined, MenuOutlined, MenuFoldOutlined, MenuUnfoldOutlined, LockOutlined, CalendarOutlined, ToolOutlined,
   NotificationOutlined, DownOutlined,
 } from '@ant-design/icons';
@@ -67,6 +67,7 @@ const buildMenu = (role, counts = {}, collapsed = false) => {
         label: 'Quản trị hệ thống',
         children: [
           { key: '/admin/users', icon: <SettingOutlined />, label: 'Quản lý tài khoản' },
+          { key: '/admin/audit-logs', icon: <AuditOutlined />, label: 'Nhật ký hệ thống' },
         ],
       },
     ];

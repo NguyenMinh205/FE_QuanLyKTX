@@ -47,7 +47,7 @@ Hệ thống tách riêng **2 cổng đăng nhập** (`/login` cho Sinh viên v�
 | **Sinh viên (`student`)** | `/portal/home` | Trang chủ chỗ ở & Việc cần làm, Chuông thông báo ưu tiên (khẩn/quan trọng tự ghim), Chỗ ở & **QR Check-in** & **In Hợp đồng A4**, Hóa đơn gộp đầu kỳ + điện nước + **VietQR Sandbox**, Lịch sử nộp tiền/hoàn cọc (kèm in chứng từ), Gửi phiếu Báo hỏng / Chuyển phòng cùng hạng (2A) / Trả phòng, Gia hạn nội bộ |
 | **Cán bộ quản sinh (`staff`)** | `/admin/dashboard` | Dashboard tác vụ nhanh, Hợp đồng & Quét QR Check-in & Hủy quá hạn & Thanh lý tự đóng phiếu trả phòng, **Hoàn cọc trực tiếp kèm danh mục khấu trừ tài sản**, Hồ sơ SV & Import Excel, Sơ đồ tầng phòng `A14`/`A15`, Xử lý phiếu báo hỏng & hẹn trả phòng, Bảng tin KTX, Ghi chỉ số điện nước theo SV đã Check-in (3A) & Xuất/Nhập Excel, Hóa đơn & Thu tiền/Webhook VietQR & **Xuất Excel công nợ**, Thu chi & **Xuất sổ thu chi Excel** |
 | **Trưởng ban KTX (`manager`)** | `/admin/dashboard` | Toàn bộ quyền vận hành của `staff` + cấu hình Đợt đăng ký, thêm/sửa Tòa nhà & Phòng, **phê duyệt chuyển phòng nguyên tử (2A)** và **độc quyền xem Biểu đồ Doanh thu thực thu (đã tách tiền cọc)** |
-| **Quản trị hệ thống (`admin`)** | `/admin/users` | Chỉ quản trị tài khoản người dùng (`admin`, `manager`, `staff`, `student`), khóa/mở khóa và cấp lại mật khẩu tạm |
+| **Quản trị hệ thống (`admin`)** | `/admin/users` | Quản trị tài khoản người dùng (`admin`, `manager`, `staff`, `student`), khóa/mở khóa, cấp lại mật khẩu tạm, **thu hồi phiên đăng nhập bắt buộc (`tokenVersion`)** và tra cứu **Nhật ký kiểm toán hệ thống (`/admin/audit-logs`)** |
 
 ---
 
@@ -68,8 +68,9 @@ src/
 ├── components/      Thành phần dùng chung (BrandLogo, PageHeader, DataTable, StatCard, StatusTag, MoneyText, EmptyState, ErrorBoundary)
 ├── constants/       roles.js (4 vai trò), statuses.js (enum CS1 & bảng giá 2026–2027), app.js
 ├── context/         AuthContext.js, AuthProvider.jsx
-├── features/        13 phân hệ tổ chức theo tính năng (Vertical Slice):
+├── features/        14 phân hệ tổ chức theo tính năng (Vertical Slice):
 │   ├── apply/           Trang chủ KTX CS1, Đăng ký tự động xếp phòng, Tra cứu & Tự hủy giữ chỗ
+│   ├── audit/           Nhật ký kiểm toán hệ thống append-only & Drawer metadata (chỉ Admin)
 │   ├── auth/            Đăng nhập tách cổng (SV / Cán bộ), Đổi mật khẩu, 403, 404
 │   ├── contracts/       Hợp đồng, QR Check-in, Thanh lý, Hoàn cọc có checklist khấu trừ, In Hợp đồng A4
 │   ├── dashboard/       Thống kê lấp đầy A14/A15 & Doanh thu thực thu (chỉ Manager)
@@ -79,9 +80,9 @@ src/
 │   ├── periods/         Quản lý Đợt đăng ký (Manager CRUD, Staff xem)
 │   ├── portal/          Cổng sinh viên (Trang chủ, Chỗ ở & HĐ A4, Hóa đơn & VietQR, Yêu cầu, Chuông TB, Hồ sơ)
 │   ├── requests/        Xử lý Phiếu yêu cầu SV (Báo hỏng / Chuyển phòng 2A / Liên kết 1 chạm Thanh lý)
-│   ├── rooms/           Tòa nhà A14, A15 & Sơ đồ phòng trực quan theo tầng
-│   ├── students/        Hồ sơ sinh viên, tìm kiếm, Import Excel, đặt lại mật khẩu
-│   └── users/           Quản trị tài khoản hệ thống (chỉ Admin)
+│   ├── rooms/           Tòa nhà A14, A15 & Sơ đồ phòng trực quan theo tầng (khóa sửa giá/hạng khi có người ở)
+│   ├── students/        Hồ sơ sinh viên, kích hoạt/vô hiệu hóa, tìm kiếm, Import Excel, đặt lại mật khẩu
+│   └── users/           Quản trị tài khoản hệ thống & Thu hồi phiên đăng nhập bắt buộc (chỉ Admin)
 ├── hooks/           useApi.js
 ├── layouts/         AdminLayout.jsx (sidebar thu gọn icon), PortalLayout.jsx
 ├── lib/             axiosClient.js, authApi.js, authStorage.js, env.js

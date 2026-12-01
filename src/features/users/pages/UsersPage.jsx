@@ -3,7 +3,7 @@ import {
   Button, Card, Select, Tag, Typography, Space, Segmented, App, Tooltip,
 } from 'antd';
 import {
-  PlusOutlined, EditOutlined, KeyOutlined, LockOutlined, UnlockOutlined,
+  PlusOutlined, EditOutlined, KeyOutlined, LockOutlined, UnlockOutlined, DisconnectOutlined,
 } from '@ant-design/icons';
 import { useApi } from '../../../hooks/useApi';
 import { useAuth } from '../../../context/AuthContext';
@@ -73,7 +73,7 @@ export default function UsersPage() {
 
   const confirmReset = (u) => modal.confirm({
     title: `Đặt lại mật khẩu cho ${u.fullName}?`,
-    content: 'Mật khẩu hiện tại hết hiệu lực ngay. Hệ thống sinh mật khẩu tạm và buộc đổi ở lần đăng nhập kế tiếp.',
+    content: 'Mật khẩu hiện tại hết hiệu lực ngay. Hệ thống sinh mật khẩu tạm, thu hồi toàn bộ phiên đăng nhập cũ và buộc đổi ở lần đăng nhập kế tiếp.',
     okText: 'Đặt lại mật khẩu', cancelText: 'Hủy',
     icon: <KeyOutlined style={{ color: '#FAAD14' }} />,
     onOk: async () => {
@@ -81,6 +81,23 @@ export default function UsersPage() {
         const res = await userApi.resetPassword(u.id);
         setTempPassword({ title: 'Đã đặt lại mật khẩu', email: u.email, fullName: u.fullName, password: res.data.data.temporaryPassword });
         refetch();
+      } catch (err) {
+        showError(err);
+      }
+    },
+  });
+
+  const confirmRevoke = (u) => modal.confirm({
+    title: `Thu hồi toàn bộ phiên đăng nhập của ${u.fullName}?`,
+    content: 'Mọi thiết bị đang đăng nhập bằng tài khoản này sẽ bị buộc đăng xuất ngay lập tức. Mật khẩu hiện tại vẫn giữ nguyên.',
+    okText: 'Thu hồi phiên',
+    okButtonProps: { danger: true },
+    cancelText: 'Hủy',
+    icon: <DisconnectOutlined style={{ color: '#DC2626' }} />,
+    onOk: async () => {
+      try {
+        const res = await userApi.revokeSessions(u.id);
+        message.success(res.data.message);
       } catch (err) {
         showError(err);
       }
@@ -125,12 +142,15 @@ export default function UsersPage() {
     },
     { title: 'Đăng nhập gần nhất', dataIndex: 'lastLoginAt', width: 140, render: (v) => (v ? <span className="mono" style={{ fontSize: 12.5 }}>{formatDateTime(v)}</span> : <Text type="secondary">Chưa đăng nhập</Text>) },
     {
-      title: 'Thao tác', key: 'actions', width: 215,
+      title: 'Thao tác', key: 'actions', width: 295,
       render: (_, u) => (
         <Space size={2} wrap>
           <Button size="small" type="link" icon={<EditOutlined />} onClick={() => setFormUser(u)}>Sửa</Button>
           <Tooltip title={isMe(u) ? 'Dùng Đổi mật khẩu cho tài khoản của bạn' : null}>
             <Button size="small" type="link" icon={<KeyOutlined />} disabled={isMe(u)} onClick={() => confirmReset(u)}>Đặt lại MK</Button>
+          </Tooltip>
+          <Tooltip title={isMe(u) ? 'Dùng Đăng xuất cho phiên của bạn' : 'Buộc đăng xuất trên mọi thiết bị đang mở'}>
+            <Button size="small" type="link" icon={<DisconnectOutlined />} disabled={isMe(u)} onClick={() => confirmRevoke(u)}>Thu hồi phiên</Button>
           </Tooltip>
           <Tooltip title={isMe(u) ? 'Không tự khóa tài khoản của mình' : null}>
             <Button
